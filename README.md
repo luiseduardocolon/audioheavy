@@ -9,7 +9,7 @@ Live site: [audioheavy.com](https://audioheavy.com)
 | Part | Status |
 |------|--------|
 | Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages after merge |
-| Mix catalog `data/mixes.json` + JSON Schema | ✅ In repo (11 shows seeded; BPM and keys pending a Rekordbox export) |
+| Mix catalog `data/mixes.json` + JSON Schema | ✅ In repo (11 shows; BPM and keys for 2 from Rekordbox, the rest pending) |
 | CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
 | FastAPI + uv API (`api/`) | 🧪 In repo, tested, **not deployed** |
 | Cloudflare DNS + Web Analytics | 🔜 See [docs/cloudflare-dns-checklist.md](docs/cloudflare-dns-checklist.md) |
