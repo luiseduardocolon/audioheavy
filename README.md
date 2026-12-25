@@ -1,53 +1,69 @@
 # 🎧 AudioHeavy
 
-**Tropical house DJ mixes, music, and merch.**
+**Tropical-centered house mixes by Luis Eduardo Colon, with an open mix catalog and a browser-side Vibe / BPM Matcher.**
 
 Live site: [audioheavy.com](https://audioheavy.com)
 
-## About
+## Live vs. planned
 
-AudioHeavy is a personal music brand and portfolio site for DJ mixes, primarily in the tropical house genre. The site promotes new mixes released on [Mixcloud](https://www.mixcloud.com/audioheavymusic/) and [YouTube](https://www.youtube.com/@audioheavy), and will eventually offer merchandise.
+| Part | Status |
+|------|--------|
+| Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages after merge |
+| Mix catalog `data/mixes.json` + JSON Schema | ✅ In repo (11 shows; BPM and keys for 2 from Rekordbox, the rest pending) |
+| CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
+| FastAPI + uv API (`api/`) | 🧪 In repo, tested, **not deployed** |
+| Cloudflare DNS + Web Analytics | 🔜 See [docs/cloudflare-dns-checklist.md](docs/cloudflare-dns-checklist.md) |
+| API hosting (Railway, standard container) | 🔜 Planned |
+| Curator (harmonic ordering), Ask AudioHeavy, MCP server | 🔜 Planned |
+| Merch (Stripe + Printful) | 🔜 Planned |
 
-This project also serves as a hands-on learning experience in modern web development, Python APIs, AI tooling, and cloud deployment.
+## Architecture
 
-## Tech Stack
+```
+Browser
+  |-- audioheavy.com (GitHub Pages)
+  |     index.html + css/ + js/hub.js
+  |     '-- fetch data/mixes.json --> render player, archive, matcher (js/lib/matcher.js)
+  |
+  '-- (planned) /api --> FastAPI container (api/)
+                          |-- GET /api/health
+                          '-- GET /api/mixes  (local JSON, optional live Mixcloud read with fallback)
 
-| Layer | Technology | Status |
-|-------|-----------|--------|
-| Frontend | HTML / CSS / JS | ✅ Live |
-| Hosting (static) | GitHub Pages | ✅ Live |
-| Backend | FastAPI (Python) | 🔜 Phase 2 |
-| Hosting (API) | Railway | 🔜 Phase 2 |
-| AI Integration | Ollama (local) | 🔜 Phase 3 |
-| E-commerce | Stripe + Printful | 🔜 Phase 3 |
-
-## Development
-
-This site is built with AI-assisted development using [Warp](https://www.warp.dev/) as the primary development environment.
-
-```bash
-# Clone the repo
-git clone https://github.com/luiseduardocolon/audioheavy.git
-cd audioheavy
-
-# Phase 1 is static HTML — just open index.html in a browser
-open index.html
+GitHub Actions: site job (html-validate, node --test, gitleaks) + api job (ruff, pytest)
+DNS records as code: dns/records.yaml
 ```
 
-## Roadmap
+The matcher never invents data: a mix without BPM or key never matches a BPM or key filter, and the page says how many mixes have that data so far. Harmonic matching follows the Camelot wheel (same key, relative major/minor, one step either way).
 
-- [x] Under-construction landing page
-- [ ] Mixcloud API integration (auto-fetch latest mixes)
-- [ ] YouTube API integration
-- [ ] FastAPI backend on Railway
-- [ ] Merch store (Stripe + Printful)
-- [ ] Ollama-powered music recommendation feature
+## Local development
+
+```bash
+# Site: any static server
+python3 -m http.server 8080        # http://localhost:8080
+npm test                           # matcher unit tests (Node 22+)
+npx html-validate "**/*.html"
+
+# API
+cd api
+uv sync
+uv run uvicorn app.main:app --reload   # http://127.0.0.1:8000/docs
+uv run pytest
+uv run ruff check .
+```
+
+## Updating the catalog
+
+Edit `data/mixes.json`. The schema in `data/mixes.schema.json` and the API's Pydantic models both validate it in CI. Exactly one mix has `"featured": true`; it loads in the player. BPM range, Camelot keys and energy (1–10) are `null` / empty until filled from Rekordbox.
+
+## Brand
+
+AUDIOHEAVY header in Paradox (`assets/Paradox.ttf`), habanero orange gradient (`#ff6a00` → `#ff8c1a` → `#ff5500`), teal accents (`#00d4aa`), dark theme (`#0a0a0f`, `#1a1a2e`), Inter for body text.
 
 ## Links
 
 - 🎵 [Mixcloud](https://www.mixcloud.com/audioheavymusic/)
 - 📺 [YouTube](https://www.youtube.com/@audioheavy)
-- 💼 [LinkedIn — Luis Eduardo Colon](https://www.linkedin.com/in/elecee)
+- 💼 [LinkedIn: Luis Eduardo Colon](https://www.linkedin.com/in/elecee)
 - 🐙 [GitHub](https://github.com/luiseduardocolon)
 
 ## License

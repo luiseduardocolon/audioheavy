@@ -23,3 +23,7 @@ __pycache__/
 # Build artifacts
 dist/
 build/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/

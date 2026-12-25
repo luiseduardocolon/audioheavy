@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AudioHeavy mix catalog",
+  "type": "object",
+  "required": ["artist", "updated", "mixes"],
+  "additionalProperties": false,
+  "properties": {
+    "artist": { "type": "string" },
+    "updated": { "type": "string", "format": "date" },
+    "source_note": { "type": "string" },
+    "mixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slug", "title", "mixcloud_url", "genres", "bpm_min", "bpm_max", "camelot_keys"],
+        "additionalProperties": false,
+        "properties": {
+          "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "episode": { "type": ["integer", "null"] },
+          "published": { "type": ["string", "null"], "format": "date" },
+          "duration_seconds": { "type": ["integer", "null"], "minimum": 0 },
+          "mixcloud_url": { "type": "string", "pattern": "^https://www\\.mixcloud\\.com/audioheavymusic/[^/]+/$" },
+          "youtube_url": { "type": ["string", "null"], "pattern": "^https://(www\\.)?(youtube\\.com|youtu\\.be)/" },
+          "genres": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "bpm_min": { "type": ["number", "null"], "minimum": 60, "maximum": 200 },
+          "bpm_max": { "type": ["number", "null"], "minimum": 60, "maximum": 200 },
+          "camelot_keys": { "type": "array", "items": { "type": "string", "pattern": "^(1[0-2]|[1-9])[AB]$" } },
+          "energy": { "type": ["integer", "null"], "minimum": 1, "maximum": 10 },
+          "featured": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

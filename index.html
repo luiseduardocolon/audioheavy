@@ -1,111 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!--
-    <meta charset> — Tells the browser to use UTF-8 encoding (supports emojis, accents, etc.)
-    <meta viewport> — Makes the page responsive on mobile devices
-    <meta description> — What shows up in Google search results below the title
-    <meta og:*> — Controls how the page looks when shared on social media (Open Graph protocol)
-  -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AudioHeavy — Tropical house DJ mixes and music by Luis Eduardo Colon. New mixes on Mixcloud and YouTube.">
+  <title>AudioHeavy | Tropical House DJ Mixes by Luis Eduardo Colon</title>
+  <meta name="description" content="AudioHeavy: tropical-centered house mixes blending afro, latin, deep, tech and hip house, by DJ Luis Eduardo Colon. Browse the archive and match mixes by vibe, BPM and key.">
   <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://audioheavy.com/">
+  <meta name="theme-color" content="#0a0a0f">
 
-  <!-- Open Graph tags for social sharing -->
-  <meta property="og:title" content="AudioHeavy — Tropical House Music">
-  <meta property="og:description" content="DJ mixes, tropical house vibes, and more. Coming soon.">
-  <meta property="og:url" content="https://audioheavy.com">
+  <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AudioHeavy">
+  <meta property="og:title" content="AudioHeavy | Tropical House DJ Mixes">
+  <meta property="og:description" content="Tropical-centered house mixes by Luis Eduardo Colon. Match mixes by vibe, BPM and Camelot key.">
+  <meta property="og:url" content="https://audioheavy.com/">
+  <meta property="og:image" content="https://audioheavy.com/audioheavy_logo.png">
+  <meta property="og:image:alt" content="AudioHeavy logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="AudioHeavy | Tropical House DJ Mixes">
+  <meta name="twitter:description" content="Tropical-centered house mixes by Luis Eduardo Colon.">
+  <meta name="twitter:image" content="https://audioheavy.com/audioheavy_logo.png">
 
-  <title>AudioHeavy — Tropical House Music</title>
+  <!-- Structured data: the artist and the person behind it -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "MusicGroup",
+        "@id": "https://audioheavy.com/#artist",
+        "name": "AudioHeavy",
+        "url": "https://audioheavy.com/",
+        "logo": "https://audioheavy.com/audioheavy_logo.png",
+        "genre": ["Tropical house", "Afro house", "Latin house", "Deep house", "Tech house"],
+        "sameAs": [
+          "https://www.mixcloud.com/audioheavymusic/",
+          "https://www.youtube.com/@audioheavy"
+        ],
+        "member": { "@id": "https://audioheavy.com/#luis" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://audioheavy.com/#luis",
+        "name": "Luis Eduardo Colon",
+        "jobTitle": "DJ and producer",
+        "url": "https://audioheavy.com/",
+        "sameAs": [
+          "https://www.linkedin.com/in/elecee",
+          "https://github.com/luiseduardocolon"
+        ]
+      }
+    ]
+  }
+  </script>
 
-  <!--
-    Google Fonts: Inter
-    We load the font from Google's CDN. "display=swap" means the page
-    renders immediately with a fallback font, then swaps to Inter once loaded.
-    This prevents the page from showing blank text while the font downloads.
-  -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-
-  <!-- Our stylesheet -->
   <link rel="stylesheet" href="css/style.css">
+
+  <!--
+    Cloudflare Web Analytics (cookie-free). Add after the DNS cutover:
+    paste the beacon token from Cloudflare > Web Analytics into data-cf-beacon.
+    The token is public by design. See docs/cloudflare-dns-checklist.md.
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "PASTE_TOKEN_HERE"}'></script>
+  -->
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <main class="container">
+  <main id="main" class="container">
 
-    <!-- Brand / Logo -->
     <header class="brand fade-in">
       <h1 class="brand__name">AudioHeavy</h1>
       <p class="brand__tagline">Tropical House &amp; Good Vibes</p>
+      <p class="brand__intro">
+        Tropical-centered house, blended with afro, latin, deep, tech and hip house.
+        Mixed by Luis Eduardo Colon.
+      </p>
     </header>
 
     <hr class="divider fade-in">
 
-    <!-- Status Badge -->
-    <section class="status fade-in">
-      <span class="status__badge">Coming Soon</span>
-      <p class="status__text">
-        A new home for tropical house mixes, music, and merch.
-        Something fresh is in the works.
+    <!-- Featured mix: the iframe src is set from data/mixes.json -->
+    <section class="player fade-in" aria-labelledby="now-playing-title">
+      <p class="eyebrow">Now playing</p>
+      <h2 class="player__title" id="now-playing-title">Latest mix</h2>
+      <div class="player__embed">
+        <iframe
+          id="player"
+          title="AudioHeavy mix player"
+          src="https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&amp;feed=%2Faudioheavymusic%2F"
+          allow="autoplay"
+          loading="lazy"></iframe>
+      </div>
+      <p class="player__links">
+        <a id="player-link" href="https://www.mixcloud.com/audioheavymusic/" target="_blank" rel="noopener noreferrer">Open on Mixcloud</a>
       </p>
     </section>
 
-    <!-- Mixcloud Embed Player -->
-    <section class="player fade-in">
-      <p class="player__title">🎵 Latest on Mixcloud</p>
-      <div class="player__embed">
-        <!--
-          Mixcloud provides embed codes for any show.
-          The iframe loads Mixcloud's player widget directly into our page.
-          "feed" parameter points to your Mixcloud profile — it shows your latest mix.
-          You can replace this URL with a specific show URL later.
-        -->
-        <iframe
-          title="AudioHeavy on Mixcloud"
-          src="https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=1&feed=%2Faudioheavymusic%2F"
-          allow="autoplay"
-          loading="lazy"
-        ></iframe>
+    <!-- Vibe / BPM Matcher: filters data/mixes.json in the browser, no backend -->
+    <section class="matcher fade-in" aria-labelledby="matcher-title">
+      <p class="eyebrow">Find your mix</p>
+      <h2 id="matcher-title">Vibe / BPM Matcher</h2>
+
+      <div class="matcher__vibes" id="vibes" role="group" aria-label="Pick a vibe"></div>
+
+      <div class="matcher__controls">
+        <label class="field">
+          <span>BPM from</span>
+          <input id="bpm-min" type="number" inputmode="numeric" min="60" max="200" step="1" placeholder="118">
+        </label>
+        <label class="field">
+          <span>to</span>
+          <input id="bpm-max" type="number" inputmode="numeric" min="60" max="200" step="1" placeholder="126">
+        </label>
+        <label class="field">
+          <span>Camelot key</span>
+          <select id="key">
+            <option value="">Any key</option>
+          </select>
+        </label>
+        <label class="field field--check">
+          <input id="harmonic" type="checkbox" checked>
+          <span>Include harmonic neighbours</span>
+        </label>
+        <button class="button button--ghost" id="reset" type="button">Reset</button>
       </div>
+
+      <p class="matcher__status" id="matcher-status" aria-live="polite"></p>
     </section>
 
-    <!-- Social Links -->
-    <nav class="social fade-in" aria-label="Social media links">
-      <a href="https://www.mixcloud.com/audioheavymusic/" target="_blank" rel="noopener noreferrer" class="social__link">
-        <span class="social__icon">🎧</span>
-        Mixcloud
-      </a>
-      <a href="https://www.youtube.com/@audioheavy" target="_blank" rel="noopener noreferrer" class="social__link">
-        <span class="social__icon">📺</span>
-        YouTube
-      </a>
-      <a href="https://www.linkedin.com/in/elecee" target="_blank" rel="noopener noreferrer" class="social__link">
-        <span class="social__icon">💼</span>
-        LinkedIn
-      </a>
-      <a href="https://github.com/luiseduardocolon/audioheavy" target="_blank" rel="noopener noreferrer" class="social__link">
-        <span class="social__icon">🐙</span>
-        GitHub
-      </a>
+    <!-- Archive: rendered from data/mixes.json -->
+    <section class="archive fade-in" aria-labelledby="archive-title">
+      <p class="eyebrow">Archive</p>
+      <h2 id="archive-title">Mixes</h2>
+      <ul class="archive__grid" id="archive"></ul>
+      <noscript>
+        <p>The archive needs JavaScript. All mixes are on
+          <a href="https://www.mixcloud.com/audioheavymusic/">Mixcloud</a>.</p>
+      </noscript>
+    </section>
+
+    <section class="built fade-in" aria-labelledby="built-title">
+      <p class="eyebrow">Built in public</p>
+      <h2 id="built-title">How this site works</h2>
+      <ul class="built__list">
+        <li><strong>Static site</strong> on GitHub Pages, tested on every change.</li>
+        <li><strong>Mix data</strong> in one open JSON file with a schema: <a href="data/mixes.json">data/mixes.json</a>.</li>
+        <li><strong>Matcher</strong> runs entirely in your browser; harmonic matching follows the Camelot wheel.</li>
+        <li><strong>API</strong> (FastAPI with uv) lives in the repo and isn't deployed yet.</li>
+      </ul>
+      <p><a href="https://github.com/luiseduardocolon/audioheavy" target="_blank" rel="noopener noreferrer">Read the code on GitHub</a></p>
+    </section>
+
+    <nav class="social fade-in" aria-label="AudioHeavy elsewhere">
+      <a href="https://www.mixcloud.com/audioheavymusic/" target="_blank" rel="noopener noreferrer" class="social__link">Mixcloud</a>
+      <a href="https://www.youtube.com/@audioheavy" target="_blank" rel="noopener noreferrer" class="social__link">YouTube</a>
+      <a href="https://www.linkedin.com/in/elecee" target="_blank" rel="noopener noreferrer" class="social__link">LinkedIn</a>
+      <a href="https://github.com/luiseduardocolon/audioheavy" target="_blank" rel="noopener noreferrer" class="social__link">GitHub</a>
     </nav>
 
-    <!-- Footer -->
-    <footer class="footer fade-in">
+    <footer class="footer">
       <p>&copy; <span id="current-year"></span> AudioHeavy &middot; Luis Eduardo Colon</p>
     </footer>
 
   </main>
 
-  <!--
-    JavaScript is loaded at the end of <body> so the HTML is fully
-    parsed before the script runs. This is faster than putting it
-    in <head> (which would block rendering until the script downloads).
-  -->
   <script src="js/main.js"></script>
+  <script type="module" src="js/hub.js"></script>
 </body>
 </html>
