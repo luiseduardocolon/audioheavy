@@ -1,7 +1,8 @@
 # DNS records for audioheavy.com, kept in Git so the zone can move between
 # providers (Wix -> Cloudflare, or the registrar) by copying this file.
 # Source of truth: public DNS as read on 2026-12-25.
-# Registrar: whois.com. Current name servers: ns8.wixdns.net, ns9.wixdns.net.
+# Registrar: whois.com. DNS hosted on Cloudflare (Free) since 2026-12-25:
+#   bailey.ns.cloudflare.com, andronicus.ns.cloudflare.com (previously Wix ns8/ns9.wixdns.net).
 zone: audioheavy.com
 records:
   - { name: "@",   type: A,     value: 185.199.108.153, ttl: auto, proxied: false }
@@ -13,3 +14,6 @@ records:
 # No MX, TXT or DNSSEC records exist today (checked 2026-12-25).
 # "proxied: false" = Cloudflare "DNS only" (grey cloud), so GitHub Pages
 # keeps issuing and renewing the HTTPS certificate for audioheavy.com.
+  # GitHub Pages domain verification (account-level; stops other accounts claiming the domain).
+  # Value is shown under GitHub > Settings > Pages > Verified domains.
+  - { name: "_github-pages-challenge-luiseduardocolon", type: TXT, value: "79b75675581d40d9b1ffba1c8f250e", ttl: auto }
