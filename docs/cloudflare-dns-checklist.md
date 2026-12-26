@@ -1,8 +1,10 @@
 # DNS cutover checklist: Wix to Cloudflare
 
-Status: not started. audioheavy.com's DNS is still served by Wix
-(ns8.wixdns.net, ns9.wixdns.net) while the site itself runs on GitHub Pages.
-Move the DNS before the Wix Premium plan ends on Jan 12, 2027.
+Status: audioheavy.com done on 2026-12-25. DNS is on Cloudflare
+(bailey.ns.cloudflare.com, andronicus.ns.cloudflare.com), records are DNS only,
+GitHub Pages DNS check passes, the domain is verified on the GitHub account and
+Web Analytics is live via the JS snippet. The Wix Premium plan is cancelled and
+lapses on Jan 12, 2027. Still open: audioheavy.org redirect, luiscolontech.com.
 
 The full record list lives in [`dns/records.yaml`](../dns/records.yaml).
 
@@ -25,9 +27,12 @@ The full record list lives in [`dns/records.yaml`](../dns/records.yaml).
      *Enforce HTTPS* is on.
 5. **Wix:** turn off auto-renew on the Premium plan (it stays live until
    Jan 12, 2027).
-6. **Analytics:** Cloudflare → *Web Analytics* → add `audioheavy.com`, copy the
-   beacon token, and paste it into the commented snippet in `index.html`.
-   The token is public by design; it is not a secret.
+6. **Analytics:** Cloudflare → *Web Analytics* → *Manage site* → *Enable with
+   JS Snippet installation*. Automatic setup records nothing here, because the
+   records are DNS only and traffic never passes Cloudflare's proxy. The snippet
+   sits before `</body>` in `index.html`; its token is public by design.
+7. **GitHub domain verification:** account *Settings → Pages → Add a domain*,
+   add the `_github-pages-challenge-…` TXT record in Cloudflare, then *Verify*.
 
 ## audioheavy.org
 
@@ -47,9 +52,9 @@ is built; keep them in that repo's own `dns/records.yaml`.
 
 ## Rollback
 
-If anything breaks after step 3, put the Wix name servers back at whois.com
-(`ns8.wixdns.net`, `ns9.wixdns.net`). That restores today's state while the
-Wix plan is still active.
+If anything breaks after step 3, recreate the records from `dns/records.yaml`
+in Cloudflare first. The Wix name servers (`ns8.wixdns.net`, `ns9.wixdns.net`)
+only work as a fallback until the cancelled Wix plan lapses on Jan 12, 2027.
 
 ## Later
 

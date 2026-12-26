@@ -60,12 +60,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 
-  <!--
-    Cloudflare Web Analytics (cookie-free). Add after the DNS cutover:
-    paste the beacon token from Cloudflare > Web Analytics into data-cf-beacon.
-    The token is public by design. See docs/cloudflare-dns-checklist.md.
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "PASTE_TOKEN_HERE"}'></script>
-  -->
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -170,5 +164,7 @@
 
   <script src="js/main.js"></script>
   <script type="module" src="js/hub.js"></script>
+  <!-- Cloudflare Web Analytics (cookie-free). The token is public by design. -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e0b61b1a5a134253a349565f2ae34bbe"}'></script>
 </body>
 </html>
