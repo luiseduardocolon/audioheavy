@@ -16,6 +16,8 @@ from dataclasses import dataclass
 
 from .music import Track
 
+MAX_TOKENS = 8192  # a good answer needs under 200; a loop would never end
+
 PROMPT = """You are a house DJ putting a set in order. Below are the tracks, \
 shuffled, with Camelot key, \
 tempo, energy from 1 to 10 and length. The set opens with {opener}.
@@ -36,6 +38,7 @@ class Reply:
     seconds: float
     output_tokens: int | None
     timed_out: bool = False
+    cut_off: bool = False
 
 
 def prompt(tracks: Sequence[Track]) -> str:
@@ -63,37 +66,68 @@ def parse(text: str, tracks: Sequence[Track]) -> list[str] | None:
     return found
 
 
-def chat(base_url: str, model: str, content: str, timeout: float = 600) -> Reply:
-    body = {
-        "model": model,
-        "temperature": 0,
-        "messages": [{"role": "user", "content": content}],
-    }
+def ask(url: str, body: dict, timeout: float) -> tuple[dict | None, float]:
+    """The endpoint's JSON and how long it took. None means it ran out of time."""
     headers = {"Content-Type": "application/json"}
     if key := os.environ.get("DJBENCH_API_KEY"):
         headers["Authorization"] = f"Bearer {key}"
-    url = base_url.rstrip("/") + "/chat/completions"
     request = urllib.request.Request(url, json.dumps(body).encode(), headers)
     start = time.perf_counter()
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            data = json.load(response)
-        text = data["choices"][0]["message"].get("content") or ""
+            return json.load(response), time.perf_counter() - start
     except TimeoutError:
-        return Reply("", time.perf_counter() - start, None, timed_out=True)
-    except (OSError, ValueError, KeyError, IndexError) as exc:
-        raise ModelError(f"{model} at {base_url}: {exc}") from exc
-    tokens = (data.get("usage") or {}).get("completion_tokens")
-    return Reply(text, time.perf_counter() - start, tokens)
+        return None, time.perf_counter() - start
+    except urllib.error.HTTPError as exc:
+        reason = exc.read().decode("utf-8", "replace")[:300]
+        raise ModelError(f"{body['model']} at {url}: {exc}. {reason}") from exc
+    except (OSError, ValueError) as exc:
+        raise ModelError(f"{body['model']} at {url}: {exc}") from exc
+
+
+def chat(
+    base_url: str,
+    model: str,
+    content: str,
+    thinking: str | None = None,
+    max_tokens: int = MAX_TOKENS,
+    timeout: float = 600,
+) -> Reply:
+    """One answer. Only LM Studio's own API can set how much a model thinks."""
+    body: dict = {"model": model, "temperature": 0}
+    if thinking:
+        url = base_url.rstrip("/").removesuffix("/v1") + "/api/v1/chat"
+        body |= {"input": content, "reasoning": thinking, "store": False}
+        body["max_output_tokens"] = max_tokens
+    else:
+        url = base_url.rstrip("/") + "/chat/completions"
+        body |= {"messages": [{"role": "user", "content": content}], "max_tokens": max_tokens}
+    data, seconds = ask(url, body, timeout)
+    if data is None:
+        return Reply("", seconds, None, timed_out=True)
+    try:
+        if thinking:
+            said = [item["content"] for item in data["output"] if item["type"] == "message"]
+            tokens = data["stats"]["total_output_tokens"]
+            return Reply("\n".join(said), seconds, tokens, cut_off=tokens >= max_tokens)
+        choice = data["choices"][0]
+        tokens = (data.get("usage") or {}).get("completion_tokens")
+        cut_off = choice.get("finish_reason") == "length"
+        return Reply(choice["message"].get("content") or "", seconds, tokens, cut_off=cut_off)
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ModelError(f"{model} at {url}: unexpected answer, {exc!r}") from exc
 
 
 def order(
     tracks: Sequence[Track], ask: Callable[[str], Reply]
 ) -> tuple[list[str] | None, list[Reply]]:
-    """One try, and one more if the answer isn't a valid order. No answer in time is final."""
+    """One try, and one more if the answer isn't a valid order.
+
+    An answer that ran out of time or tokens is final.
+    """
     replies = [ask(prompt(tracks))]
     result = parse(replies[0].text, tracks)
-    if result is None and not replies[0].timed_out:
+    if result is None and not (replies[0].timed_out or replies[0].cut_off):
         nudge = "\n\nYour last answer was not a JSON array with every id exactly once. Try again."
         replies.append(ask(prompt(tracks) + nudge))
         result = parse(replies[1].text, tracks)

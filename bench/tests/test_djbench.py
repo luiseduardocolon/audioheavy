@@ -1,3 +1,4 @@
+import io
 import json
 import random
 
@@ -147,7 +148,7 @@ def test_shuffle_keeps_opener():
 
 
 def test_cli_saves_results(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "chat", lambda url, model, content: Reply("[]", 1.0, None))
+    monkeypatch.setattr(cli, "chat", lambda url, model, content, *rest: Reply("[]", 1.0, None))
     argv = ["--sets", str(write(tmp_path, a=8, b=9)), "run", "--model", "tiny"]
     assert cli.main([*argv, "--limit", "1", "--out", str(tmp_path / "out")]) == 0
     saved = json.loads(next((tmp_path / "out").glob("*.json")).read_text())
@@ -198,3 +199,48 @@ def test_chat_reports_a_timeout(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
     assert chat("http://localhost:1/v1", "m", "hi").timed_out
+
+
+@pytest.mark.parametrize(
+    ("thinking", "path", "answer"),
+    [
+        (
+            None,
+            "/v1/chat/completions",
+            {
+                "choices": [{"message": {"content": "hi"}, "finish_reason": "length"}],
+                "usage": {"completion_tokens": 9},
+            },
+        ),
+        (
+            "off",
+            "/api/v1/chat",
+            {
+                "output": [
+                    {"type": "reasoning", "content": "hmm"},
+                    {"type": "message", "content": "hi"},
+                ],
+                "stats": {"total_output_tokens": 9},
+            },
+        ),
+    ],
+)
+def test_chat_speaks_both_apis(monkeypatch, thinking, path, answer):
+    seen = {}
+
+    def urlopen(request, timeout):
+        seen.update(url=request.full_url, body=json.loads(request.data))
+        return io.BytesIO(json.dumps(answer).encode())
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    reply = chat("http://localhost:1234/v1", "m", "order", thinking, max_tokens=9)
+    assert seen["url"] == f"http://localhost:1234{path}"
+    assert seen["body"].get("reasoning") == thinking and seen["body"]["temperature"] == 0
+    assert (reply.text, reply.output_tokens, reply.cut_off) == ("hi", 9, True)
+
+
+def test_an_endless_answer_is_not_asked_twice():
+    sets, lines = {"one": make("8A", "9A", "10A", "11A")}, []
+    row = run_model("m", sets, lambda _: Reply("", 9.0, 8192, cut_off=True), log=lines.append)
+    assert row["invalid"] == ["one"] and row["seconds"] == 9
+    assert "answer never ended" in lines[0]

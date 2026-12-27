@@ -11,7 +11,7 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .models import ModelError, chat
+from .models import MAX_TOKENS, ModelError, chat
 from .prepare import Library, described, recorded
 from .run import Answers, load_sets, run_baselines, run_model
 
@@ -91,6 +91,12 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--model", action="append", required=True, help="repeat for more models")
     run.add_argument("--base-url", default=LM_STUDIO, help=f"default: {LM_STUDIO} (LM Studio)")
     run.add_argument("--limit", type=int, help="only the first N sets, for a quick try")
+    run.add_argument(
+        "--thinking",
+        choices=["off", "low", "medium", "high", "on"],
+        help="how much the model may think first (LM Studio only; default: the model's own)",
+    )
+    run.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="longest answer allowed")
     run.add_argument("--fresh", action="store_true", help="ask again, ignoring kept answers")
     run.add_argument("--out", type=Path, default=Path("results"))
     args = parser.parse_args(argv)
@@ -113,8 +119,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         for model in args.model:
             print(f"{model}: {len(sets)} sets")
-            ask = lambda p, m=model: chat(args.base_url, m, p)  # noqa: E731
-            rows.append(run_model(model, sets, ask, answers=answers, source=args.base_url))
+            ask = lambda p, m=model: chat(  # noqa: E731
+                args.base_url, m, p, args.thinking, args.max_tokens
+            )
+            source = f"{args.base_url} thinking {args.thinking}" if args.thinking else args.base_url
+            row = run_model(model, sets, ask, answers=answers, source=source)
+            rows.append(row | {"thinking": args.thinking, "max_tokens": args.max_tokens})
     except (ModelError, KeyboardInterrupt) as exc:
         reason = str(exc) or "you stopped it"
         print(f"\nStopped: {reason}", file=sys.stderr)
