@@ -33,7 +33,8 @@ class Mixcloud {
       class: "show__mixcloud",
       title: `${title}, on Mixcloud`,
       src: widgetUrl(mixcloudUrl),
-      allow: "autoplay",
+      // Mixcloud streams with DRM, which a browser blocks in a frame unless the page allows it.
+      allow: "autoplay; encrypted-media; fullscreen",
     });
     node.replaceChildren(this.frame);
     this.running = new Promise((resolve) => (this.setRunning = resolve));

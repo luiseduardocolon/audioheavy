@@ -115,3 +115,13 @@ test("the data files line up", () => {
   const catalog = read("mixes.json").mixes;
   assert.ok(Object.keys(listed(catalog, shows)).length > 0);
 });
+
+test("every Mixcloud frame may use DRM and start on a click", () => {
+  const text = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  const home = /<iframe[^>]*player-widget\.mixcloud\.com[^>]*>/.exec(text("index.html"))[0];
+  const show = /class: "show__mixcloud"[\s\S]*?allow: "([^"]*)"/.exec(text("js/player.js"))[1];
+  for (const allow of [/allow="([^"]*)"/.exec(home)[1], show]) {
+    assert.match(allow, /\bencrypted-media\b/);
+    assert.match(allow, /\bautoplay\b/);
+  }
+});
