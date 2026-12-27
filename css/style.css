@@ -498,6 +498,23 @@ section {
   line-height: 1.35;
 }
 
+.card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card__title a:hover {
+  color: var(--accent-light);
+}
+
+.archive__more {
+  margin: -0.5rem 0 1.25rem;
+}
+
+.player__links a + a {
+  margin-left: 1.25rem;
+}
+
 .card__meta {
   font-size: 0.8rem;
   color: var(--text-secondary);

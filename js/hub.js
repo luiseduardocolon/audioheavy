@@ -22,11 +22,14 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+const showUrl = (mix) => `show/?s=${mix.slug}`;
+
 function play(mix) {
   $("player").src = widgetUrl(mix.mixcloud_url);
   $("player").title = `AudioHeavy: ${mix.title}`;
   $("now-playing-title").textContent = mix.title;
   $("player-link").href = mix.mixcloud_url;
+  $("show-link").href = showUrl(mix);
 }
 
 function card(mix) {
@@ -41,7 +44,7 @@ function card(mix) {
   return el(
     "li",
     { class: "card" },
-    el("h3", { class: "card__title" }, mix.title),
+    el("h3", { class: "card__title" }, el("a", { href: showUrl(mix) }, mix.title)),
     meta ? el("p", { class: "card__meta" }, meta) : null,
     el(
       "ul",
@@ -54,7 +57,7 @@ function card(mix) {
       "div",
       { class: "card__actions" },
       button,
-      el("a", { href: mix.mixcloud_url, target: "_blank", rel: "noopener noreferrer" }, "Mixcloud"),
+      el("a", { href: showUrl(mix) }, "Track list"),
     ),
   );
 }

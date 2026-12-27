@@ -91,6 +91,7 @@
       </div>
       <p class="player__links">
         <a id="player-link" href="https://www.mixcloud.com/audioheavymusic/" target="_blank" rel="noopener noreferrer">Open on Mixcloud</a>
+        <a id="show-link" href="show/?s=ventana">Track list and set map</a>
       </p>
     </section>
 
@@ -130,6 +131,7 @@
     <section class="archive fade-in" aria-labelledby="archive-title">
       <p class="eyebrow">Archive</p>
       <h2 id="archive-title">Mixes</h2>
+      <p class="archive__more"><a href="artists/">Browse by artist</a></p>
       <ul class="archive__grid" id="archive"></ul>
       <noscript>
         <p>The archive needs JavaScript. All mixes are on
@@ -143,6 +145,7 @@
       <ul class="built__list">
         <li><strong>Static site</strong> on GitHub Pages, tested on every change.</li>
         <li><strong>Mix data</strong> in one open JSON file with a schema: <a href="data/mixes.json">data/mixes.json</a>.</li>
+        <li><strong>Track lists</strong> come from the recordings of each set: <a href="data/tracklists.json">data/tracklists.json</a>.</li>
         <li><strong>Matcher</strong> runs entirely in your browser; harmonic matching follows the Camelot wheel.</li>
         <li><strong>API</strong> (FastAPI with uv) lives in the repo and isn't deployed yet.</li>
       </ul>
