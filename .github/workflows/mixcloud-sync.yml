@@ -11,6 +11,7 @@ on:
     paths:
       - api/app/sync.py
       - api/app/tracklists.py
+      - tools/covers.py
       - .github/workflows/mixcloud-sync.yml
 
 permissions:
@@ -30,6 +31,15 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uv run --locked python -m app.sync --dry-run
         working-directory: api
+      - name: Forget the newest cover and fetch it again
+        run: |
+          newest=$(jq -r 'keys_unsorted[0]' data/covers.json)
+          rm assets/covers/"$newest"-*.webp
+          jq --arg slug "$newest" 'del(.[$slug])' data/covers.json > /tmp/covers.json
+          mv /tmp/covers.json data/covers.json
+          uv run tools/covers.py
+          test -s "assets/covers/$newest-480.webp" && test -s "assets/covers/$newest-900.webp"
+          jq -e --arg slug "$newest" 'has($slug)' data/covers.json
 
   sync:
     if: github.event_name != 'pull_request'
@@ -68,9 +78,14 @@ jobs:
           uv run --locked pytest -q tests/test_catalog_file.py tests/test_tracklists.py
         shell: bash # turns on pipefail, so a failed sync fails the step
 
+      - name: Copy the covers of new shows
+        # If this fails, the new shows still go in. Their covers follow next week.
+        continue-on-error: true
+        run: uv run tools/covers.py
+
       - name: Open or update the pull request
         run: |
-          git add data/mixes.json data/tracklists.json data/metrics.csv
+          git add data/mixes.json data/tracklists.json data/metrics.csv data/covers.json assets/covers
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "data: weekly Mixcloud sync, $(date -u +%F)"
           git push --force-with-lease origin "$BRANCH"
