@@ -7,6 +7,7 @@ local catalog. Mixcloud gives no BPM or key, so those stay empty here.
 from __future__ import annotations
 
 import logging
+import time
 
 import httpx
 
@@ -14,6 +15,8 @@ from .models import Mix
 
 log = logging.getLogger(__name__)
 API = "https://api.mixcloud.com"
+CACHE_SECONDS = 600
+_cache: dict[str, tuple[float, list[Mix] | None]] = {}
 
 
 def _normalize(item: dict) -> Mix:
@@ -48,3 +51,15 @@ def fetch_mixes(
     finally:
         if own_client:
             client.close()
+
+
+def fetch_mixes_cached(user: str) -> list[Mix] | None:
+    """At most one Mixcloud read per user every 10 minutes, failures included,
+    so visitors to the public API can't make it hammer Mixcloud."""
+    now = time.monotonic()
+    hit = _cache.get(user)
+    if hit and now - hit[0] < CACHE_SECONDS:
+        return hit[1]
+    mixes = fetch_mixes(user)
+    _cache[user] = (now, mixes)
+    return mixes

@@ -1,0 +1,7 @@
+*
+!api/pyproject.toml
+!api/uv.lock
+!api/README.md
+!api/app
+!data/mixes.json
+**/__pycache__

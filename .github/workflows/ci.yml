@@ -57,3 +57,13 @@ jobs:
 
       - name: Tests (includes data/mixes.json schema check)
         run: uv run pytest -q
+
+      - name: Build the container and check that it answers
+        working-directory: .
+        run: |
+          docker build -t audioheavy-api .
+          docker run -d --name api -e PORT=8123 -p 8123:8123 audioheavy-api
+          curl --silent --fail --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8123/api/health || {
+            docker logs api
+            exit 1
+          }
