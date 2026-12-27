@@ -204,6 +204,9 @@ def main(argv: list[str] | None = None) -> int:
             CATALOG.write_text(text, encoding="utf-8")
         write_metrics(METRICS, metric_rows(profile, shows, today))
     print(summary(added, filled, shows))
+    if args.dry_run:
+        for label, slugs in (("Would add", added), ("Would fill a gap in", filled)):
+            print(f"{label}: {', '.join(slugs) or 'nothing'}")
     return 0
 
 

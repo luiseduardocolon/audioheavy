@@ -121,3 +121,15 @@ def test_main_writes_nothing_on_failure(tmp_path, monkeypatch, capsys):
     assert sync.main([]) == 1
     assert not (tmp_path / "metrics.csv").exists()
     assert "nothing written" in capsys.readouterr().err
+
+
+def test_dry_run_lists_changes_and_writes_nothing(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "mixes.json"
+    path.write_text(json.dumps(catalog("ventana")))
+    monkeypatch.setattr(sync, "fetch_all", lambda *_: ({}, [show("ventana"), show("nueva")]))
+    monkeypatch.setattr(sync, "CATALOG", path)
+    monkeypatch.setattr(sync, "METRICS", tmp_path / "metrics.csv")
+    before = path.read_text()
+    assert sync.main(["--dry-run"]) == 0
+    assert "Would add: nueva" in capsys.readouterr().out
+    assert path.read_text() == before and not (tmp_path / "metrics.csv").exists()
