@@ -3,9 +3,9 @@
 Inputs: the .cue files Rekordbox saves with each recording, the track lists
 written in Mixcloud descriptions, and a Rekordbox XML export for the numbers.
 
-The public file holds published shows only. A track carries a name only when
-the show's Mixcloud page already shows it. File paths, comments and unpublished
-sets stay in a private report that Git ignores.
+The public file holds published shows only. Names come from the Mixcloud list,
+or from the file's tags tidied to the same style. File paths, comments and
+unpublished sets stay in a private folder that Git ignores.
 """
 
 from __future__ import annotations
@@ -18,6 +18,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote
+
+from . import names
 
 
 @dataclass
@@ -206,7 +208,9 @@ def mixcloud_slug(text: str) -> str | None:
     return slugify(found[1]) if found else None
 
 
-def recorded(cues: Path, library: Library, published: set[str]) -> tuple[dict, list[dict]]:
+def recorded(
+    cues: Path, library: Library, published: set[str], corrections: dict[str, str] | None = None
+) -> tuple[dict, list[dict]]:
     """Published shows with a usable recording, and a private report on every file."""
     shows, report = {}, []
     for path in sorted(p for p in cues.rglob("*") if p.is_file() and ".cue" in p.name):
@@ -218,15 +222,23 @@ def recorded(cues: Path, library: Library, published: set[str]) -> tuple[dict, l
             slug = slugify(path.name.split(".cue")[0])
         tracks = played(parse_cue(path.name, text))
         found = [library.find(t) for t in tracks]
-        rows = [{"name": None, **track_data(item)} for item, _ in found]
+        rows = [
+            {
+                "name": (corrections or {}).get(names.key(t.title, t.artist))
+                or names.clean(t.title, t.artist)
+                or None,
+                **track_data(item),
+            }
+            for t, (item, _) in zip(tracks, found, strict=True)
+        ]
         used = slug in published and slug not in shows and len(tracks) >= MIN_TRACKS
         if used:
             shows[slug] = {"order_from": "recording", "tracks": rows}
-        names = [
-            {**row, "name": f"{t.title} - {t.artist}", "match": how}
+        private = [
+            {**row, "title": t.title, "artist": t.artist, "match": how}
             for t, (_, how), row in zip(tracks, found, rows, strict=True)
         ]
-        report.append({"file": path.name, "show": slug, "used": used, "tracks": names})
+        report.append({"file": path.name, "show": slug, "used": used, "tracks": private})
     return shows, report
 
 
@@ -235,7 +247,7 @@ def described(lists: dict[str, list[str]], library: Library) -> dict:
     return {
         slug: {
             "order_from": "mixcloud",
-            "tracks": [{"name": n, **track_data(library.search(n)[0])} for n in names],
+            "tracks": [{"name": n, **track_data(library.search(n)[0])} for n in listed],
         }
-        for slug, names in lists.items()
+        for slug, listed in lists.items()
     }

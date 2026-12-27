@@ -25,9 +25,14 @@ def load_sets(path: Path) -> dict[str, list[Track]]:
     Tracks are listed as played. They get fresh ids here, in shuffled order, so
     an id never gives a position away. Names are left out: they would test what
     a model has read, not how it orders a set.
+
+    Only recorded shows count. An order typed on Mixcloud is for the site: its
+    terms may not allow using text from its pages to test AI.
     """
     result = {}
     for slug, show in sorted(json.loads(path.read_text(encoding="utf-8"))["shows"].items()):
+        if show["order_from"] != "recording":
+            continue
         rows = show["tracks"]
         known = sum(bool(row["key"] and row["bpm"]) for row in rows)
         if len(rows) < MIN_TRACKS or known / len(rows) < MIN_KNOWN:

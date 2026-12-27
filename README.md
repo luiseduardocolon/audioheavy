@@ -11,7 +11,7 @@ Live site: [audioheavy.com](https://audioheavy.com)
 | Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages |
 | Mix catalog `data/mixes.json` + JSON Schema | ✅ In repo (11 shows; BPM and keys for 2 from Rekordbox, the rest pending) |
 | Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | 🧪 Runs Mondays once merged |
-| Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 120 of 133 shows; names for the 21 whose Mixcloud page lists them |
+| Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 120 of 133 shows; every track named |
 | [DJ benchmark](bench/README.md): can a model on a laptop rebuild a set? | 🧪 Scoring and baselines ready; first model run pending |
 | CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
 | FastAPI + uv API (`api/`) | 🧪 In repo, tested, **not deployed** |
@@ -66,7 +66,7 @@ One setting has to be on for it to open pull requests: *Settings → Actions →
 
 ### Track lists
 
-`data/tracklists.json` is built by `bench/` from Rekordbox recordings, and from the lists written in Mixcloud descriptions for shows whose recording has none. The weekly sync adds names for new shows. Published shows only; a track without a name has none on its Mixcloud page.
+`data/tracklists.json` is built by `bench/` from Rekordbox recordings, and from the lists written in Mixcloud descriptions for shows whose recording has none. The weekly sync adds names for new shows. Published shows only; names are the ones typed on Mixcloud, or the files' tags tidied to the same style.
 
 ## Brand
 

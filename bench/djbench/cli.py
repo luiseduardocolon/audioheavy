@@ -18,7 +18,8 @@ from .run import load_sets, run_baselines, run_model
 LM_STUDIO = "http://localhost:1234/v1"
 NOTE = (
     "Tracks in the order played. Keys (Camelot) and tempos are Rekordbox's analysis, energy (1 to "
-    "10) is Mixed In Key's. A name appears where the show's Mixcloud page lists it."
+    "10) is Mixed In Key's. Names "
+    "are the DJ's own from Mixcloud, or the files' tags tidied to the same style."
 )
 
 
@@ -52,7 +53,8 @@ def table(rows: list[dict]) -> str:
 def build(args: argparse.Namespace) -> int:
     published = {m["slug"] for m in json.loads(args.catalog.read_text(encoding="utf-8"))["mixes"]}
     library = Library(args.library)
-    shows, report = recorded(args.cues, library, published)
+    fixes = json.loads(args.corrections.read_text(encoding="utf-8")) if args.corrections else {}
+    shows, report = recorded(args.cues, library, published, fixes)
     if args.names:
         lists = json.loads(args.names.read_text(encoding="utf-8"))
         # A recording is a log of what was played, so it wins over a typed list.
@@ -80,6 +82,9 @@ def main(argv: list[str] | None = None) -> int:
     prep.add_argument("--library", type=Path, required=True, help="Rekordbox XML export")
     prep.add_argument("--catalog", type=Path, default=Path("../data/mixes.json"))
     prep.add_argument("--names", type=Path, help="JSON of show slug to names, from Mixcloud")
+    prep.add_argument(
+        "--corrections", type=Path, help='JSON of "raw title - raw artist" to the right name'
+    )
     prep.add_argument("--private", type=Path, default=Path("private"))
     commands.add_parser("baselines", help="score the contestants that need no model")
     run = commands.add_parser("run", help="score one or more models, and the baselines")
