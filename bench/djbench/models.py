@@ -35,6 +35,7 @@ class Reply:
     text: str
     seconds: float
     output_tokens: int | None
+    timed_out: bool = False
 
 
 def prompt(tracks: Sequence[Track]) -> str:
@@ -78,6 +79,8 @@ def chat(base_url: str, model: str, content: str, timeout: float = 600) -> Reply
         with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.load(response)
         text = data["choices"][0]["message"].get("content") or ""
+    except TimeoutError:
+        return Reply("", time.perf_counter() - start, None, timed_out=True)
     except (OSError, ValueError, KeyError, IndexError) as exc:
         raise ModelError(f"{model} at {base_url}: {exc}") from exc
     tokens = (data.get("usage") or {}).get("completion_tokens")
@@ -87,10 +90,10 @@ def chat(base_url: str, model: str, content: str, timeout: float = 600) -> Reply
 def order(
     tracks: Sequence[Track], ask: Callable[[str], Reply]
 ) -> tuple[list[str] | None, list[Reply]]:
-    """One try, and one more if the answer isn't a valid order."""
+    """One try, and one more if the answer isn't a valid order. No answer in time is final."""
     replies = [ask(prompt(tracks))]
     result = parse(replies[0].text, tracks)
-    if result is None:
+    if result is None and not replies[0].timed_out:
         nudge = "\n\nYour last answer was not a JSON array with every id exactly once. Try again."
         replies.append(ask(prompt(tracks) + nudge))
         result = parse(replies[1].text, tracks)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 from collections.abc import Callable, Sequence
@@ -10,7 +11,7 @@ from pathlib import Path
 from statistics import fmean
 
 from .baselines import BASELINES, shuffle
-from .models import Reply, order
+from .models import Reply, order, prompt
 from .music import Track
 from .score import Score, score
 
@@ -95,25 +96,65 @@ def run_baselines(sets: dict[str, list[Track]]) -> list[dict]:
     return rows
 
 
+class Answers:
+    """Answers kept on disk as they come, so a stopped run picks up where it was.
+
+    An answer counts only for the same model, address and question, so a change
+    to a set or to the prompt asks again.
+    """
+
+    def __init__(self, path: Path | None = None) -> None:
+        self.path = path
+        self.kept: dict[str, dict] = {}
+        if path and path.exists():
+            self.kept = json.loads(path.read_text(encoding="utf-8"))
+
+    def get(
+        self, source: str, tracks: Sequence[Track], ask: Callable[[str], Reply]
+    ) -> tuple[list[str] | None, list[Reply]]:
+        key = hashlib.sha256(f"{source}\n{prompt(tracks)}".encode()).hexdigest()
+        if key not in self.kept:
+            proposal, replies = order(tracks, ask)
+            self.kept[key] = {
+                "order": proposal,
+                "replies": [[r.seconds, r.output_tokens, r.timed_out] for r in replies],
+            }
+            if self.path:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                partial = self.path.with_suffix(".tmp")
+                partial.write_text(json.dumps(self.kept), encoding="utf-8")
+                partial.replace(self.path)
+        found = self.kept[key]
+        return found["order"], [Reply("", *numbers) for numbers in found["replies"]]
+
+
 def run_model(
     name: str,
     sets: dict[str, list[Track]],
     ask: Callable[[str], Reply],
     log: Callable[[str], None] = print,
+    answers: Answers | None = None,
+    source: str = "",
 ) -> dict:
     """An invalid answer scores what a shuffle would, and is counted."""
+    answers = answers or Answers()
     scores, replies, invalid = {}, [], []
-    for set_id, played in sets.items():
-        proposal, new = order(hand_out(played), ask)
+    for number, (set_id, played) in enumerate(sets.items(), start=1):
+        proposal, new = answers.get(f"{source} {name}", hand_out(played), ask)
         replies += new
         if proposal is None:
             invalid.append(set_id)
         scores[set_id] = chance(played) if proposal is None else score(played, proposal)
         kept = scores[set_id].transitions
-        log(f"  {set_id}: {'no valid order' if proposal is None else f'{kept:.0%} of transitions'}")
+        found = f"{kept:.0%} of transitions"
+        if proposal is None:
+            found = "no answer in time" if new[-1].timed_out else "no valid order"
+        took = sum(r.seconds for r in new)
+        log(f"  {number}/{len(sets)} {set_id}: {found}, {took:.0f} s")
     seconds = sum(r.seconds for r in replies)
-    tokens = [r.output_tokens for r in replies]
-    speed = sum(tokens) / seconds if seconds and all(t is not None for t in tokens) else None
+    counted = [r for r in replies if r.output_tokens is not None]
+    spent = sum(r.seconds for r in counted)
+    speed = sum(r.output_tokens for r in counted) / spent if spent else None
     return entry(
         name,
         "model",
