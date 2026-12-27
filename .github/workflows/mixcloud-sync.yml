@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - api/app/sync.py
+      - api/app/tracklists.py
       - .github/workflows/mixcloud-sync.yml
 
 permissions:
@@ -64,12 +65,12 @@ jobs:
         working-directory: api
         run: |
           uv run --locked python -m app.sync | tee /tmp/summary.txt
-          uv run --locked pytest -q tests/test_catalog_file.py
+          uv run --locked pytest -q tests/test_catalog_file.py tests/test_tracklists.py
         shell: bash # turns on pipefail, so a failed sync fails the step
 
       - name: Open or update the pull request
         run: |
-          git add data/mixes.json data/metrics.csv
+          git add data/mixes.json data/tracklists.json data/metrics.csv
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "data: weekly Mixcloud sync, $(date -u +%F)"
           git push --force-with-lease origin "$BRANCH"
@@ -77,7 +78,7 @@ jobs:
             {
               cat /tmp/summary.txt
               echo
-              echo "New mixes have no BPM or keys yet, because Mixcloud doesn't provide them."
+              echo "A new mix has no BPM or keys until its track list is matched to Rekordbox."
             } > /tmp/body.md
             gh pr create --base main --head "$BRANCH" --title "Weekly Mixcloud sync" --body-file /tmp/body.md
           else

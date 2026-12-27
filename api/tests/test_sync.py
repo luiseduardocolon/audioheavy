@@ -127,9 +127,49 @@ def test_dry_run_lists_changes_and_writes_nothing(tmp_path, monkeypatch, capsys)
     path = tmp_path / "mixes.json"
     path.write_text(json.dumps(catalog("ventana")))
     monkeypatch.setattr(sync, "fetch_all", lambda *_: ({}, [show("ventana"), show("nueva")]))
+    monkeypatch.setattr(sync, "add_tracklists", lambda *_: ["nueva"])
     monkeypatch.setattr(sync, "CATALOG", path)
     monkeypatch.setattr(sync, "METRICS", tmp_path / "metrics.csv")
     before = path.read_text()
     assert sync.main(["--dry-run"]) == 0
     assert "Would add: nueva" in capsys.readouterr().out
     assert path.read_text() == before and not (tmp_path / "metrics.csv").exists()
+
+
+def track(bpm, key="8A", energy=6):
+    return {"name": None, "key": key, "bpm": bpm, "seconds": 300, "energy": energy}
+
+
+def test_add_tracklists_reads_only_shows_without_one():
+    asked = []
+
+    def handler(request):
+        asked.append(request.url.path)
+        text = "\n".join(f"{n} Song {n} - Artist" for n in range(1, 8))
+        return httpx.Response(
+            200, json={"description": text if "new" in request.url.path else "Hi"}
+        )
+
+    shows = [show(s, key=f"/u/{s}/") for s in ("old", "new", "blurb")]
+    lists = {"shows": {"old": {"order_from": "recording", "tracks": []}}}
+    assert sync.add_tracklists(lists, client(handler), shows) == ["new"]
+    assert asked == ["/u/new/", "/u/blurb/"]
+    first = lists["shows"]["new"]["tracks"][0]
+    assert first["name"] == "Song 1 - Artist" and first["bpm"] is None
+    assert "blurb" not in lists["shows"]
+
+
+def test_fill_music_folds_half_time_and_keeps_what_is_there():
+    tracks = [track(124), track(62.5, "10B"), track(120, "9A", 7), track(None)]
+    lists = {"shows": {"ventana": {"tracks": tracks}, "mine": {"tracks": tracks}}}
+    cat = catalog("ventana", "mine", "none")
+    cat["mixes"][1].update(bpm_min=100, bpm_max=101, camelot_keys=["1A"], energy=3)
+    assert sync.fill_music(cat, lists) == ["ventana"]
+    first = cat["mixes"][0]
+    assert (first["bpm_min"], first["bpm_max"], first["energy"]) == (120, 125, 6)
+    assert first["camelot_keys"] == ["8A", "9A", "10B"]
+    assert cat["mixes"][1]["bpm_min"] == 100 and cat["mixes"][2]["bpm_min"] is None
+
+
+def test_mostly_unknown_shows_get_no_summary():
+    assert sync.summarize([track(120), track(None), track(None)]) == {}

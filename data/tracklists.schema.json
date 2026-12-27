@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AudioHeavy track lists",
+  "description": "Published shows by slug, with tracks in the order played.",
+  "type": "object",
+  "required": ["updated", "source_note", "shows"],
+  "additionalProperties": false,
+  "properties": {
+    "updated": { "type": "string", "format": "date" },
+    "source_note": { "type": "string" },
+    "shows": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9-]+$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["order_from", "tracks"],
+        "additionalProperties": false,
+        "properties": {
+          "order_from": { "enum": ["recording", "mixcloud"] },
+          "tracks": {
+            "type": "array",
+            "minItems": 5,
+            "items": {
+              "type": "object",
+              "required": ["name", "key", "bpm", "seconds", "energy"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": ["string", "null"], "minLength": 1 },
+                "key": { "type": ["string", "null"], "pattern": "^(1[0-2]|[1-9])[AB]$" },
+                "bpm": { "type": ["number", "null"], "minimum": 50, "maximum": 220 },
+                "seconds": { "type": ["integer", "null"], "minimum": 1 },
+                "energy": { "type": ["integer", "null"], "minimum": 1, "maximum": 10 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
