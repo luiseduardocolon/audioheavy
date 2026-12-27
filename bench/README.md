@@ -36,6 +36,10 @@ uv run djbench run --model YOUR-MODEL --limit 5   # a quick try
 uv run djbench run --model YOUR-MODEL             # every set
 ```
 
+You can stop a run at any time. Answers are kept in `results/answers.json`, so
+the same command carries on, and the quick try counts toward the full run. Add
+`--fresh` to ask everything again. A model gets 10 minutes per answer.
+
 For Ollama, add `--base-url http://localhost:11434/v1`. Repeat `--model` to
 compare several. Results land in `results/`, with the chip and memory but never
 the computer's name.

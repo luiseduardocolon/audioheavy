@@ -30,4 +30,5 @@ build/
 
 # DJ benchmark: track names stay private
 bench/private/
+bench/results/answers.json
 *.cue
