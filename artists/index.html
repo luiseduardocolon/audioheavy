@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artists | AudioHeavy</title>
+  <meta name="description" content="The artists in AudioHeavy's tropical house mixes, and the shows each one appears in.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0a0908">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AudioHeavy">
+  <meta property="og:title" content="Artists | AudioHeavy">
+  <meta property="og:description" content="The artists in AudioHeavy's tropical house mixes, and the shows each one appears in.">
+  <meta property="og:image" content="https://audioheavy.com/audioheavy_logo.png">
+  <meta property="og:image:alt" content="AudioHeavy logo">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="bar__name" href="../">AudioHeavy</a>
+    <nav class="bar__nav" aria-label="Site">
+      <a href="../#archive-title">Mixes</a>
+      <a href="../artists/" aria-current="page">Artists</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page__main">
+    <h1 class="page__title" id="title">Artists</h1>
+    <p class="page__lead" id="lead">Everyone who turns up in two or more AudioHeavy shows. Search to find the rest.</p>
+
+    <section id="index" aria-label="All artists" hidden>
+      <label class="search">
+        <span>Find an artist</span>
+        <input id="search" type="search" autocomplete="off" placeholder="Above &amp; Beyond">
+      </label>
+      <p class="note" id="count" role="status"></p>
+      <ul class="names" id="names"></ul>
+    </section>
+
+    <section id="artist" aria-label="Appearances" hidden>
+      <ol class="shows" id="shows"></ol>
+      <p><a href="./">All artists</a></p>
+    </section>
+
+  </main>
+
+  <footer class="footer page__footer">
+    <p>&copy; <span id="current-year"></span> AudioHeavy, Luis Eduardo Colon</p>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script type="module" src="../js/artists.js"></script>
+  <!-- Cloudflare Web Analytics (cookie-free). The token is public by design. -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e0b61b1a5a134253a349565f2ae34bbe"}'></script>
+</body>
+</html>
