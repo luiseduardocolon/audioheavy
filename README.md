@@ -10,14 +10,14 @@ Live site: [audioheavy.com](https://audioheavy.com)
 |------|--------|
 | Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages |
 | Show pages (`show/`), artist pages (`artists/`): clickable track lists, set map, YouTube option | ✅ Live on GitHub Pages |
-| Mix catalog `data/mixes.json` + JSON Schema | ✅ In repo (11 shows; BPM and keys for 2 from Rekordbox, the rest pending) |
-| Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | 🧪 Runs Mondays once merged |
+| Mix catalog `data/mixes.json` + JSON Schema | ✅ 133 shows, 115 with BPM and keys from Rekordbox |
+| Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | ✅ Runs on Mondays |
 | Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 120 of 133 shows; every track named |
-| [DJ benchmark](bench/README.md): can a model on a laptop rebuild a set? | 🧪 Scoring and baselines ready; first model run pending |
+| [DJ benchmark](bench/README.md): can a model on a laptop rebuild a set? | ✅ Two models scored, more running; results on `benchmark/` |
 | CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
-| FastAPI + uv API (`api/`) | 🧪 In repo, tested, **not deployed** |
+| FastAPI + uv API (`api/`) | ✅ Live on Railway |
 | Cloudflare DNS (DNS only) + Web Analytics (JS snippet) | ✅ Live; audioheavy.org redirects here. See [docs/cloudflare-dns-checklist.md](docs/cloudflare-dns-checklist.md) |
-| API hosting (Railway, standard container) | 🧪 `Dockerfile` ready; first deploy guide in [docs/railway-first-deploy.md](docs/railway-first-deploy.md) |
+| API hosting (Railway, standard container) | ✅ Deploys on merge; guide in [docs/railway-first-deploy.md](docs/railway-first-deploy.md) |
 | Curator (harmonic ordering), Ask AudioHeavy, MCP server | 🔜 Planned |
 | Merch (Stripe + Printful) | 🔜 Planned |
 

@@ -4,8 +4,20 @@
 # Sampling follows each maker's advice for the mode used. `thinking` takes the
 # first level the model offers. The command sends all of this, so the sampling
 # settings in the LM Studio app don't matter.
+#
+# `label` is the name on the results page.
+#
+# Two settings are not sent. `context` is what `--load` loads the model with.
+# `app` says what to set by hand in LM Studio, for a model whose thinking can't
+# be switched off in a request: tick its Reasoning Budget and set it to 0. It is
+# saved with the results, and changing it asks the questions again.
+
+[gemma4]
+label = "Gemma 4 12B"
+model = "gemma-4-12b-it-mlx"
 
 [qwen4]
+label = "Qwen 4 35B"
 model = "qwen/qwen4-35b-a3b"
 thinking = ["off"]
 temperature = 0.7
@@ -14,6 +26,7 @@ top_k = 20
 
 # The same model, allowed to think a little: does it help?
 [qwen4-thinks]
+label = "Qwen 4 35B, thinking a little"
 model = "qwen/qwen4-35b-a3b"
 thinking = ["low"]
 temperature = 1.0
@@ -21,17 +34,22 @@ top_p = 0.95
 top_k = 20
 
 [minicpm]
+label = "MiniCPM-V 4.7 35B"
 model = "minicpm-v-4.7-35b-a3b"
-thinking = ["off"]
+app = "reasoning budget 0"
 temperature = 0.7
 top_p = 0.95
 top_k = 100
 repeat_penalty = 1.03
 
-# Its maker lists low as the lightest level.
+# NemoChonk, compressed to about 2 bits (Unsloth's UD-IQ2_XXS) to fit a laptop,
+# so its score is this build's and not the full model's.
 [mistral5]
-model = "mistral-5-nano-95b-mlx-48gb"
-thinking = ["off", "low"]
+label = "Mistral 5 Nano 95B, 2-bit"
+model = "nemochonk-nano-95b-a7b-preview"
+app = "reasoning budget 0"
+context = 8192
+max_tokens = 4096
 temperature = 1.0
 top_p = 1.0
 min_p = 0.005

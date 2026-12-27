@@ -38,7 +38,7 @@ uv run djbench run --model YOUR-MODEL             # every set
 
 You can stop a run at any time. Answers are kept in `results/answers.json`, so
 the same command carries on, and the quick try counts toward the full run. Add
-`--fresh` to ask everything again. A model gets 10 minutes per answer.
+`--fresh` to ask the same models again. A model gets 10 minutes per answer.
 
 Some models think for thousands of tokens before they answer, and may never
 finish. With LM Studio, `--thinking off` makes them answer straight away. An
@@ -47,7 +47,18 @@ shuffle.
 
 `contestants.toml` holds tuned settings for the models tried so far, under short
 names: `djbench run --model qwen4 --latest 20` runs one of them on the 20 newest
-shows. Change a setting there and only that contestant is asked again.
+shows. Change a setting there and only that contestant is asked again. Add
+`--load` to have each model loaded first, alone and with one slot. That unloads
+whatever else is open in LM Studio.
+
+Some models have no thinking switch that a request can reach. For those, tick
+Reasoning Budget in the model's settings in LM Studio and set it to 0. A model
+that never finishes its first two answers is left out, with a reminder of this,
+and the others still run.
+
+Each report compares every model with every baseline set by set, with a 95%
+interval, and says what was wrong with each invalid order. To put reports on the
+site's results page: `uv run djbench publish results/ONE.json results/TWO.json`.
 
 For Ollama, add `--base-url http://localhost:11434/v1`. Repeat `--model` to
 compare several. Results land in `results/`, with the chip and memory but never

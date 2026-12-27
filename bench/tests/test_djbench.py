@@ -8,9 +8,19 @@ import pytest
 
 from djbench import cli
 from djbench.baselines import curator, key_sort, shuffle
-from djbench.models import ModelError, Reply, chat, order, parse, prompt, thinking_level
+from djbench.models import (
+    ModelError,
+    Reply,
+    chat,
+    load_alone,
+    order,
+    parse,
+    problem,
+    prompt,
+    thinking_level,
+)
 from djbench.music import Track, bpm_distance, in_key, key_distance
-from djbench.run import Answers, chance, hand_out, load_sets, run_baselines, run_model
+from djbench.run import Answers, against, chance, hand_out, load_sets, run_baselines, run_model
 from djbench.score import score
 
 
@@ -141,7 +151,10 @@ def test_one_retry_then_invalid():
 def test_invalid_answers_score_as_chance():
     sets = {"s01": make("1A", "2A", "3A", "9A")}
     row = run_model("m", sets, lambda _: Reply("?", 2.0, 10), log=lambda _: None)
-    assert row["invalid"] == ["s01"] and row["transitions"] == run_baselines(sets)[0]["transitions"]
+    assert (
+        row["invalid"] == {"s01": "no list of tracks"}
+        and row["transitions"] == run_baselines(sets)[0]["transitions"]
+    )
     assert row["output_tokens_per_second"] == 5.0
 
 
@@ -191,7 +204,7 @@ def test_no_answer_in_time_is_not_asked_twice():
 
     lines = []
     row = run_model("m", sets, slow, log=lines.append)
-    assert row["invalid"] == ["one"] and len(asked) == 1
+    assert row["invalid"] == {"one": "no answer in time"} and len(asked) == 1
     assert "no answer in time" in lines[0]
 
 
@@ -250,7 +263,7 @@ def test_chat_speaks_both_apis(monkeypatch, thinking, path, answer):
 def test_an_endless_answer_is_not_asked_twice():
     sets, lines = {"one": make("8A", "9A", "10A", "11A")}, []
     row = run_model("m", sets, lambda _: Reply("", 9.0, 8192, cut_off=True), log=lines.append)
-    assert row["invalid"] == ["one"] and row["seconds"] == 9
+    assert row["invalid"] == {"one": "answer never ended"} and row["seconds"] == 9
     assert "answer never ended" in lines[0]
 
 
@@ -294,4 +307,76 @@ def test_contestants_run_the_newest_sets(tmp_path, monkeypatch):
 def test_the_listed_contestants_are_valid():
     listed = tomllib.loads((Path(__file__).parents[1] / "contestants.toml").read_text())
     known = {"model", "thinking", "temperature", "top_p", "top_k", "min_p", "repeat_penalty"}
+    known |= {"label", "app", "context", "max_tokens"}
     assert all(c["model"] and set(c) <= known for c in listed.values())
+
+
+def test_a_wrong_answer_says_what_is_wrong():
+    tracks = make("1A", "2A", "3A")
+    assert problem("sorry", tracks) == "no list of tracks"
+    assert problem('["t0", "t1"]', tracks) == "1 missing"
+    assert problem('["t0", "t1", "t1", "t9"]', tracks) == "1 missing, 1 repeated, 1 made up"
+    assert problem('["t1", "t0", "t2"]', tracks) == "wrong opener"
+
+
+def test_a_model_that_never_finishes_is_given_up_on(tmp_path):
+    sets = {name: make("8A", "9A", key, "11A") for name, key in (("a", "1A"), ("b", "2A"))}
+    sets["c"] = make("1A", "2A", "3A", "4A")
+    answers = Answers(tmp_path / "answers.json")
+    with pytest.raises(ModelError, match="Reasoning Budget"):
+        run_model("m", sets, lambda _: Reply("", 9, 99, cut_off=True), lambda _: None, answers)
+    # Nothing is kept, so the same command asks again once the setting is changed.
+    assert json.loads((tmp_path / "answers.json").read_text()) == {}
+
+
+def test_fresh_asks_again_and_keeps_the_other_models(tmp_path):
+    sets, asked, path = {"one": make("8A", "9A", "10A")}, [], tmp_path / "answers.json"
+
+    def ask(content):
+        asked.append(content)
+        return Reply('["t0", "t1", "t2"]', 1.0, 10)
+
+    for name, fresh in (("m", False), ("other", False), ("m", False), ("m", True)):
+        run_model(name, sets, ask, lambda _: None, Answers(path, fresh))
+    assert len(asked) == 3 and len(json.loads(path.read_text())) == 2
+
+
+def test_against_compares_set_by_set():
+    def row(*values):
+        return {"per_set": {str(n): {"transitions": v} for n, v in enumerate(values)}}
+
+    gap = against(row(0.3, 0.5, 0.2), row(0.2, 0.4, 0.1))
+    assert gap["difference"] == pytest.approx(0.1)
+    assert gap["interval_95"] == pytest.approx([0.1, 0.1])
+
+
+def test_loading_reports_why_it_failed(monkeypatch):
+    ran = []
+
+    class Done:
+        returncode, stdout, stderr = 1, "", "not enough memory"
+
+    monkeypatch.setattr("subprocess.run", lambda args, **_: ran.append(args) or Done)
+    with pytest.raises(ModelError, match="not enough memory"):
+        load_alone("maker/m", 8192)
+    assert ran[0] == ["lms", "unload", "--all"] and "8192" in ran[1]
+
+
+def test_one_bad_contestant_does_not_stop_the_rest(tmp_path, monkeypatch, capsys):
+    def ask(_, model, *__):
+        if model == "broken":
+            raise ModelError("server says no")
+        return Reply("[]", 1.0, None)
+
+    monkeypatch.setattr(cli, "chat", ask)
+    argv = ["--sets", str(write(tmp_path, a=8)), "run", "--model", "broken", "--model", "fine"]
+    assert cli.main([*argv, "--out", str(tmp_path / "out")]) == 1
+    saved = json.loads(next((tmp_path / "out").glob("20*.json")).read_text())
+    assert saved["contestants"][-1]["name"] == "fine"
+    assert set(saved["contestants"][-1]["against"]) == {"shuffle", "key-sort", "curator"}
+    assert "server says no" in capsys.readouterr().err
+    report, page = next((tmp_path / "out").glob("20*.json")), tmp_path / "page.json"
+    assert cli.main(["publish", str(report), "--page", str(page)]) == 0
+    row = json.loads(page.read_text())["runs"][0]["contestants"][-1]
+    assert row["label"] == "fine" and row["invalid"] == 1
+    assert row["against_key_sort"]["difference"] <= 0
