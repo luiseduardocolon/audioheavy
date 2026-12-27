@@ -10,6 +10,7 @@ Live site: [audioheavy.com](https://audioheavy.com)
 |------|--------|
 | Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages |
 | Mix catalog `data/mixes.json` + JSON Schema | ✅ In repo (11 shows; BPM and keys for 2 from Rekordbox, the rest pending) |
+| Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | 🧪 Runs Mondays once merged |
 | CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
 | FastAPI + uv API (`api/`) | 🧪 In repo, tested, **not deployed** |
 | Cloudflare DNS (DNS only) + Web Analytics (JS snippet) | ✅ Live; audioheavy.org redirects here. See [docs/cloudflare-dns-checklist.md](docs/cloudflare-dns-checklist.md) |
@@ -54,6 +55,12 @@ uv run ruff check .
 ## Updating the catalog
 
 Edit `data/mixes.json`. The schema in `data/mixes.schema.json` and the API's Pydantic models both validate it in CI. Exactly one mix has `"featured": true`; it loads in the player. BPM range, Camelot keys and energy (1–10) are `null` / empty until filled from Rekordbox.
+
+### Weekly Mixcloud sync
+
+`.github/workflows/mixcloud-sync.yml` reads the public Mixcloud API every Monday and opens one pull request. It adds missing shows, fills missing dates and lengths, and never overwrites anything already in the catalog. Plays, favorites and followers go into `data/metrics.csv`; a blank means Mixcloud didn't share the number.
+
+One setting has to be on for it to open pull requests: *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests*. To run it early, use *Actions → Mixcloud sync → Run workflow*.
 
 ## Brand
 

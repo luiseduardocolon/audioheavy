@@ -1,0 +1,93 @@
+name: Mixcloud sync
+
+# Every Monday: read the public Mixcloud API, then open (or update) one pull
+# request with new mixes and a fresh row of audience numbers. Nothing lands on
+# main without a review. Needs no secrets.
+on:
+  schedule:
+    - cron: "17 14 * * 1" # Mondays, 14:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - api/app/sync.py
+      - .github/workflows/mixcloud-sync.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mixcloud-sync-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    # On a pull request that changes the sync: read Mixcloud, write nothing.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --locked python -m app.sync --dry-run
+        working-directory: api
+
+  sync:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # to start CI on the sync branch
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: sync/mixcloud
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Continue last week's branch if its pull request is still open
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          open=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq length)
+          if [ "$open" -gt 0 ]; then
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            git merge --no-edit origin/main
+          else
+            git checkout -B "$BRANCH"
+          fi
+
+      - name: Sync
+        id: sync
+        working-directory: api
+        run: |
+          uv run --locked python -m app.sync | tee /tmp/summary.txt
+          uv run --locked pytest -q tests/test_catalog_file.py
+        shell: bash # turns on pipefail, so a failed sync fails the step
+
+      - name: Open or update the pull request
+        run: |
+          git add data/mixes.json data/metrics.csv
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "data: weekly Mixcloud sync, $(date -u +%F)"
+          git push --force-with-lease origin "$BRANCH"
+          if [ "$(gh pr list --head "$BRANCH" --base main --state open --json number --jq length)" -eq 0 ]; then
+            {
+              cat /tmp/summary.txt
+              echo
+              echo "New mixes have no BPM or keys yet, because Mixcloud doesn't provide them."
+            } > /tmp/body.md
+            gh pr create --base main --head "$BRANCH" --title "Weekly Mixcloud sync" --body-file /tmp/body.md
+          else
+            gh pr comment "$BRANCH" --body-file /tmp/summary.txt
+          fi
+
+      - name: Start CI on the branch
+        # GitHub doesn't start pull request checks for a branch that a workflow
+        # pushed, and main requires those checks, so start them here.
+        run: |
+          if git ls-remote --exit-code origin "refs/heads/$BRANCH" >/dev/null; then
+            gh workflow run ci.yml --ref "$BRANCH"
+          fi
