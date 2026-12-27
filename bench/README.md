@@ -40,6 +40,15 @@ You can stop a run at any time. Answers are kept in `results/answers.json`, so
 the same command carries on, and the quick try counts toward the full run. Add
 `--fresh` to ask everything again. A model gets 10 minutes per answer.
 
+Some models think for thousands of tokens before they answer, and may never
+finish. With LM Studio, `--thinking off` makes them answer straight away. An
+answer stops at 8,192 tokens, or at `--max-tokens`, and then scores as a
+shuffle.
+
+`contestants.toml` holds tuned settings for the models tried so far, under short
+names: `djbench run --model qwen4 --latest 20` runs one of them on the 20 newest
+shows. Change a setting there and only that contestant is asked again.
+
 For Ollama, add `--base-url http://localhost:11434/v1`. Repeat `--model` to
 compare several. Results land in `results/`, with the chip and memory but never
 the computer's name.

@@ -1,11 +1,14 @@
+import io
 import json
 import random
+import tomllib
+from pathlib import Path
 
 import pytest
 
 from djbench import cli
 from djbench.baselines import curator, key_sort, shuffle
-from djbench.models import ModelError, Reply, chat, order, parse, prompt
+from djbench.models import ModelError, Reply, chat, order, parse, prompt, thinking_level
 from djbench.music import Track, bpm_distance, in_key, key_distance
 from djbench.run import Answers, chance, hand_out, load_sets, run_baselines, run_model
 from djbench.score import score
@@ -147,10 +150,10 @@ def test_shuffle_keeps_opener():
 
 
 def test_cli_saves_results(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "chat", lambda url, model, content: Reply("[]", 1.0, None))
+    monkeypatch.setattr(cli, "chat", lambda *_: Reply("[]", 1.0, None))
     argv = ["--sets", str(write(tmp_path, a=8, b=9)), "run", "--model", "tiny"]
     assert cli.main([*argv, "--limit", "1", "--out", str(tmp_path / "out")]) == 0
-    saved = json.loads(next((tmp_path / "out").glob("*.json")).read_text())
+    saved = json.loads(next((tmp_path / "out").glob("20*.json")).read_text())
     assert [c["name"] for c in saved["contestants"]] == ["shuffle", "key-sort", "curator", "tiny"]
     assert saved["sets"] == 1 and saved["partial"] is True
     assert "tiny" in capsys.readouterr().out
@@ -198,3 +201,97 @@ def test_chat_reports_a_timeout(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
     assert chat("http://localhost:1/v1", "m", "hi").timed_out
+
+
+@pytest.mark.parametrize(
+    ("thinking", "path", "answer"),
+    [
+        (
+            None,
+            "/v1/chat/completions",
+            {
+                "choices": [{"message": {"content": "hi"}, "finish_reason": "length"}],
+                "usage": {"completion_tokens": 9},
+            },
+        ),
+        (
+            "off",
+            "/api/v1/chat",
+            {
+                "output": [
+                    {"type": "reasoning", "content": "hmm"},
+                    {"type": "message", "content": "hi"},
+                ],
+                "stats": {"total_output_tokens": 9},
+            },
+        ),
+    ],
+)
+def test_chat_speaks_both_apis(monkeypatch, thinking, path, answer):
+    seen = {}
+
+    def urlopen(request, timeout):
+        seen.update(url=request.full_url, body=json.loads(request.data))
+        return io.BytesIO(json.dumps(answer).encode())
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    reply = chat(
+        "http://localhost:1234/v1",
+        "m",
+        "order",
+        {"thinking": thinking, "max_tokens": 9, "top_k": 20},
+    )
+    assert seen["url"] == f"http://localhost:1234{path}"
+    assert seen["body"].get("reasoning") == thinking and seen["body"]["temperature"] == 0
+    assert seen["body"]["top_k"] == 20
+    assert (reply.text, reply.output_tokens, reply.cut_off) == ("hi", 9, True)
+
+
+def test_an_endless_answer_is_not_asked_twice():
+    sets, lines = {"one": make("8A", "9A", "10A", "11A")}, []
+    row = run_model("m", sets, lambda _: Reply("", 9.0, 8192, cut_off=True), log=lines.append)
+    assert row["invalid"] == ["one"] and row["seconds"] == 9
+    assert "answer never ended" in lines[0]
+
+
+def fake_lm_studio(monkeypatch, offered):
+    model = {"key": "maker/m", "capabilities": {"reasoning": {"allowed_options": offered}}}
+    if offered is None:
+        model["capabilities"] = {}
+    monkeypatch.setattr("djbench.models.call", lambda *_, **__: ({"models": [model]}, 0.1))
+
+
+def test_thinking_takes_the_first_level_offered(monkeypatch):
+    fake_lm_studio(monkeypatch, ["low", "high"])
+    assert thinking_level("u", "maker/m", ["off", "low"]) == "low"
+    with pytest.raises(ModelError, match="It offers low, high"):
+        thinking_level("u", "maker/m", ["off"])
+    with pytest.raises(ModelError, match="doesn't list"):
+        thinking_level("u", "typo", ["off"])
+    fake_lm_studio(monkeypatch, None)
+    assert thinking_level("u", "maker/m", ["off"]) is None
+
+
+def test_contestants_run_the_newest_sets(tmp_path, monkeypatch):
+    fake_lm_studio(monkeypatch, ["off", "on"])
+    sets = write(tmp_path, old=8, new=8, middle=8)
+    dates = {"old": "2024-01-01", "new": "2025-03-01", "middle": "2025-01-01"}
+    mixes = [{"slug": slug, "published": day} for slug, day in dates.items()]
+    sets.with_name("mixes.json").write_text(json.dumps({"mixes": mixes}))
+    toml = tmp_path / "c.toml"
+    toml.write_text('[quick]\nmodel = "maker/m"\nthinking = ["off"]\ntop_k = 20\n')
+    asked = []
+    monkeypatch.setattr(cli, "chat", lambda *a: asked.append(a) or Reply("[]", 1.0, None))
+    out = tmp_path / "out"
+    argv = ["--sets", str(sets), "run", "--model", "quick", "--latest", "2"]
+    assert cli.main([*argv, "--contestants", str(toml), "--out", str(out)]) == 0
+    saved = json.loads(next(out.glob("20*.json")).read_text())
+    assert list(saved["contestants"][-1]["per_set"]) == ["new", "middle"]
+    assert saved["contestants"][-1]["name"] == "quick"
+    assert asked[0][1] == "maker/m" and asked[0][3] == {"thinking": "off", "top_k": 20}
+
+
+def test_the_listed_contestants_are_valid():
+    listed = tomllib.loads((Path(__file__).parents[1] / "contestants.toml").read_text())
+    known = {"model", "thinking", "temperature", "top_p", "top_k", "min_p", "repeat_penalty"}
+    assert all(c["model"] and set(c) <= known for c in listed.values())
