@@ -75,7 +75,13 @@
       </p>
     </header>
 
-    <hr class="divider fade-in">
+    <!-- Covers take turns here. js/config.js says which shows. -->
+    <section class="banner fade-in" id="banner" aria-label="Featured covers">
+      <div class="banner__caption">
+        <a class="banner__link" id="banner-link" href="#archive-title">See all the covers</a>
+        <button class="banner__pause" id="banner-pause" type="button" hidden>Pause pictures</button>
+      </div>
+    </section>
 
     <!-- Featured mix: the iframe src is set from data/mixes.json -->
     <section class="player fade-in" aria-labelledby="now-playing-title">
@@ -132,7 +138,7 @@
       <p class="eyebrow">Archive</p>
       <h2 id="archive-title">Mixes</h2>
       <p class="archive__more"><a href="artists/">Browse by artist</a></p>
-      <ul class="archive__grid" id="archive"></ul>
+      <ul class="wall" id="archive"></ul>
       <noscript>
         <p>The archive needs JavaScript. All mixes are on
           <a href="https://www.mixcloud.com/audioheavymusic/">Mixcloud</a>.</p>

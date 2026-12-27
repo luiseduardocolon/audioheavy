@@ -109,22 +109,59 @@
   display: grid;
   grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
   grid-template-areas:
-    "player map"
-    "player tracks";
+    "side map"
+    "side tracks";
   gap: 2rem 3rem;
   margin-top: 1.75rem;
 }
 
 .show:has(> .show__map[hidden]) {
-  grid-template-areas: "player tracks";
+  grid-template-areas: "side tracks";
 }
 
 .show[hidden] {
   display: none;
 }
 
-.show__player {
-  grid-area: player;
+.show__side {
+  grid-area: side;
+}
+
+.show__cover {
+  aspect-ratio: 1;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.show__cover[hidden],
+/* The YouTube video is the cover, so one is enough. */
+.show__side:has(.show__embed--video) .show__cover {
+  display: none;
+}
+
+.show__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: var(--x) var(--y);
+  animation: cover 40s ease-in-out infinite alternate paused;
+}
+
+.show__cover.is-moving img {
+  animation-play-state: running;
+}
+
+@keyframes cover {
+  from { transform: scale(1); }
+  to { transform: scale(1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .show__cover img {
+    animation: none;
+  }
 }
 
 .show__map {
@@ -498,14 +535,19 @@ button.track__time {
 /* --- Phones: one column, player pinned to the top while you browse --- */
 @media (max-width: 860px) {
   .show {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "player" "map" "tracks";
+    display: flex;
+    flex-direction: column;
     gap: 1.75rem;
     margin-top: 1.25rem;
   }
 
-  .show:has(> .show__map[hidden]) {
-    grid-template-areas: "player" "tracks";
+  /* Its cover scrolls away, and its player stays in view. */
+  .show__side {
+    display: contents;
+  }
+
+  .show__cover {
+    margin-bottom: -0.75rem;
   }
 
   .page .show__player {
@@ -532,10 +574,15 @@ button.track__time {
     height: 3.2em;
   }
 
-  .show__player {
+  .show__side {
+    align-self: start;
+  }
+}
+
+@media (min-width: 861px) and (min-height: 640px) {
+  .show__side {
     position: sticky;
     top: 1.5rem;
-    align-self: start;
   }
 }
 
