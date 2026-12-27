@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 
 from fastapi import FastAPI, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from . import mixcloud
 from .catalog import filter_mixes, load_catalog
@@ -15,6 +17,14 @@ app = FastAPI(
     version="0.1.0",
     description="Mix catalog for audioheavy.com. Reads data/mixes.json; can try Mixcloud live.",
 )
+
+# Public, read-only data: let the site (and anyone's page) read it, nothing else.
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
+
+
+@app.get("/", include_in_schema=False)
+def home() -> RedirectResponse:
+    return RedirectResponse("/docs")
 
 
 @app.get("/api/health", response_model=Health)
@@ -32,7 +42,7 @@ def mixes(
 ) -> MixesResponse:
     source, items = "local", None
     if live:
-        items = mixcloud.fetch_mixes(os.environ.get("MIXCLOUD_USER", "audioheavymusic"))
+        items = mixcloud.fetch_mixes_cached(os.environ.get("MIXCLOUD_USER", "audioheavymusic"))
         if items is not None:
             source = "mixcloud"
     if items is None:

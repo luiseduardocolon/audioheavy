@@ -36,7 +36,29 @@ def test_bpm_out_of_range_rejected(sample_catalog):
     assert client.get("/api/mixes", params={"bpm_min": 20}).status_code == 422
 
 
+def test_home_leads_to_docs():
+    resp = client.get("/", follow_redirects=False)
+    assert resp.status_code == 307 and resp.headers["location"] == "/docs"
+
+
+def test_other_sites_may_read_but_not_write(sample_catalog):
+    headers = {"Origin": "https://audioheavy.com"}
+    assert client.get("/api/health", headers=headers).headers["access-control-allow-origin"] == "*"
+    preflight = {**headers, "Access-Control-Request-Method": "POST"}
+    assert client.options("/api/mixes", headers=preflight).status_code == 400
+
+
+def test_live_reads_mixcloud_once_per_window(sample_catalog, monkeypatch):
+    calls = []
+    monkeypatch.setattr(mixcloud, "_cache", {})
+    monkeypatch.setattr(mixcloud, "fetch_mixes", lambda user: calls.append(user))
+    for _ in range(3):
+        client.get("/api/mixes", params={"live": True})
+    assert len(calls) == 1
+
+
 def test_live_falls_back_to_local(sample_catalog, monkeypatch):
+    monkeypatch.setattr(mixcloud, "_cache", {})
     monkeypatch.setattr(mixcloud, "fetch_mixes", lambda user: None)
     body = client.get("/api/mixes", params={"live": True}).json()
     assert body["source"] == "local"
