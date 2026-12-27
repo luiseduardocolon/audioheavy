@@ -17,7 +17,7 @@ Live site: [audioheavy.com](https://audioheavy.com)
 | CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
 | FastAPI + uv API (`api/`) | 🧪 In repo, tested, **not deployed** |
 | Cloudflare DNS (DNS only) + Web Analytics (JS snippet) | ✅ Live; audioheavy.org redirects here. See [docs/cloudflare-dns-checklist.md](docs/cloudflare-dns-checklist.md) |
-| API hosting (Railway, standard container) | 🔜 Planned |
+| API hosting (Railway, standard container) | 🧪 `Dockerfile` ready; first deploy guide in [docs/railway-first-deploy.md](docs/railway-first-deploy.md) |
 | Curator (harmonic ordering), Ask AudioHeavy, MCP server | 🔜 Planned |
 | Merch (Stripe + Printful) | 🔜 Planned |
 
