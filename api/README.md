@@ -20,3 +20,10 @@ Settings (environment variables):
 
 - `AUDIOHEAVY_DATA`: path to the catalog JSON (default: `../data/mixes.json`)
 - `MIXCLOUD_USER`: Mixcloud username (default: `audioheavymusic`)
+
+## Mixcloud sync
+
+```bash
+uv run python -m app.sync --dry-run   # report only
+uv run python -m app.sync             # update ../data/mixes.json and ../data/metrics.csv
+```

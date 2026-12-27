@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # the weekly Mixcloud sync starts this on its own branch
 
 permissions:
   contents: read
