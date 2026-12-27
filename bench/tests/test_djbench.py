@@ -1,0 +1,156 @@
+import json
+import random
+
+import pytest
+
+from djbench import cli
+from djbench.baselines import curator, key_sort, shuffle
+from djbench.models import Reply, order, parse, prompt
+from djbench.music import Track, bpm_distance, in_key, key_distance
+from djbench.run import chance, hand_out, load_sets, run_baselines, run_model
+from djbench.score import score
+
+
+def make(*keys, bpm=120):
+    return [Track(f"t{i}", key, bpm) for i, key in enumerate(keys)]
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "steps"),
+    [("8A", "8A", 0), ("8A", "8B", 1), ("12A", "1A", 1), ("8A", "9B", 2), ("1A", "7A", 6)],
+)
+def test_key_distance(a, b, steps):
+    assert key_distance(a, b) == key_distance(b, a) == steps
+
+
+def test_unknown_values_stay_unknown():
+    assert in_key(Track("a", None, None), Track("b", "8A", 120)) is None
+    assert bpm_distance(Track("a", "8A", None), Track("b", "8A", 120)) is None
+
+
+def test_half_time_is_no_tempo_change():
+    assert bpm_distance(Track("a", "8A", 62), Track("b", "8A", 124)) == 0
+
+
+def test_perfect_and_reversed():
+    played = make("1A", "2A", "9A", "9A")
+    perfect = score(played, ["t0", "t1", "t2", "t3"])
+    assert (perfect.order, perfect.transitions, perfect.surprises) == (1, 1, 1)
+    backwards = score(played, ["t0", "t3", "t2", "t1"])
+    assert (backwards.order, backwards.transitions, backwards.surprises) == (0, 0, 0)
+
+
+def test_only_rule_breaks_count_as_surprises():
+    played = make("1A", "2A", "9A", "9A")  # 2A to 9A is the one break
+    result = score(played, ["t0", "t3", "t1", "t2"])
+    assert result.surprises == 1 and result.transitions == pytest.approx(1 / 3)
+    assert score(make("1A", "2A", "3A"), ["t0", "t1", "t2"]).surprises is None
+
+
+@pytest.mark.parametrize("bad", [["t0", "t1"], ["t0", "t1", "t1"], ["t1", "t0", "t2"]])
+def test_invalid_orders_are_refused(bad):
+    with pytest.raises(ValueError):
+        score(make("1A", "2A", "3A"), bad)
+
+
+def test_shuffle_scores_near_chance():
+    result = chance(make(*["8A"] * 20))
+    assert result.order == pytest.approx(0.5, abs=0.03)
+    assert result.transitions == pytest.approx(1 / 19, abs=0.03)
+
+
+@pytest.mark.parametrize("orderer", [key_sort, curator])
+def test_baselines_follow_the_wheel_and_stay_valid(orderer):
+    played = make("1A", "2A", "3A", "4A", "5A")
+    dealt = [played[0], *random.Random(3).sample(played[1:], 4)]
+    assert orderer(dealt) == ["t0", "t1", "t2", "t3", "t4"]
+    rng = random.Random(1)
+    keys = [f"{rng.randint(1, 12)}{rng.choice('AB')}" for _ in range(30)] + [None]
+    mixed = [Track(f"t{i}", k, rng.choice([None, 118, 124, 90])) for i, k in enumerate(keys)]
+    assert sorted(orderer(mixed)) == sorted(t.id for t in mixed)
+    assert orderer(mixed)[0] == "t0"
+
+
+def test_parse_takes_the_last_valid_order():
+    tracks = make("1A", "2A", "3A")
+    text = 'First ["t0","t1","t2"], no: ```json\n["t0", "t2", "t1"]\n``` [1]'
+    assert parse(text, tracks) == ["t0", "t2", "t1"]
+    assert parse('["t2","t1","t0"]', tracks) is None  # wrong opener
+    assert parse('["t0","t1"]', tracks) is None
+    assert parse("[[1], {}]", tracks) is None
+
+
+def test_prompt_does_not_leak_the_order(tmp_path):
+    played = load_sets(write(tmp_path, show=12))["show"]
+    ids = [t.id for t in played]
+    assert ids != sorted(ids)
+    assert prompt(hand_out(played)) == prompt([played[0], *shuffled(played[1:])])
+
+
+def write(folder, **shows):
+    """A track list file with shows of the given lengths."""
+    data = {
+        slug: {
+            "order_from": "recording",
+            "tracks": [
+                {"name": "Secret", "key": f"{n % 12 + 1}A", "bpm": 120, "seconds": 300, "energy": 6}
+                for n in range(length)
+            ],
+        }
+        for slug, length in shows.items()
+    }
+    path = folder / "tracklists.json"
+    path.write_text(json.dumps({"shows": data}))
+    return path
+
+
+def test_short_or_patchy_shows_are_left_out(tmp_path):
+    path = write(tmp_path, good=10, short=7, patchy=10)
+    data = json.loads(path.read_text())
+    for row in data["shows"]["patchy"]["tracks"][:2]:
+        row["key"] = None
+    path.write_text(json.dumps(data))
+    assert list(load_sets(path)) == ["good"]
+
+
+def test_prompt_shows_energy_and_no_names(tmp_path):
+    text = prompt(hand_out(load_sets(write(tmp_path, show=8))["show"]))
+    assert (
+        "| 6 | 5:00" in text and "Secret" not in text and "show" not in text.split("Reply")[0][:9]
+    )
+
+
+def shuffled(tracks):
+    return random.Random(5).sample(tracks, len(tracks))
+
+
+def test_one_retry_then_invalid():
+    asked = []
+
+    def ask(content):
+        asked.append(content)
+        return Reply("no idea", 1.0, 10)
+
+    result, replies = order(make("1A", "2A", "3A"), ask)
+    assert result is None and len(replies) == 2 and "Try again" in asked[1]
+
+
+def test_invalid_answers_score_as_chance():
+    sets = {"s01": make("1A", "2A", "3A", "9A")}
+    row = run_model("m", sets, lambda _: Reply("?", 2.0, 10), log=lambda _: None)
+    assert row["invalid"] == ["s01"] and row["transitions"] == run_baselines(sets)[0]["transitions"]
+    assert row["output_tokens_per_second"] == 5.0
+
+
+def test_shuffle_keeps_opener():
+    assert shuffle(make("1A", "2A", "3A"), 4)[0] == "t0"
+
+
+def test_cli_saves_results(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "chat", lambda url, model, content: Reply("[]", 1.0, None))
+    argv = ["--sets", str(write(tmp_path, a=8, b=9)), "run", "--model", "tiny"]
+    assert cli.main([*argv, "--limit", "1", "--out", str(tmp_path / "out")]) == 0
+    saved = json.loads(next((tmp_path / "out").glob("*.json")).read_text())
+    assert [c["name"] for c in saved["contestants"]] == ["shuffle", "key-sort", "curator", "tiny"]
+    assert saved["sets"] == 1 and saved["partial"] is True
+    assert "tiny" in capsys.readouterr().out

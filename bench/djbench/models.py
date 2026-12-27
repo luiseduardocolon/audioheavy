@@ -1,0 +1,97 @@
+"""Ask a model to order a set, through any OpenAI-compatible endpoint.
+
+LM Studio (http://localhost:1234/v1) and Ollama (http://localhost:11434/v1)
+both speak it. A hosted endpoint works too: put its key in DJBENCH_API_KEY.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from .music import Track
+
+PROMPT = """You are a house DJ putting a set in order. Below are the tracks, \
+shuffled, with Camelot key, \
+tempo, energy from 1 to 10 and length. The set opens with {opener}.
+
+{table}
+
+Order all {count} tracks the way a skilled DJ would play them, opener first. \
+Reply with only a JSON array of the track ids, each used exactly once."""
+
+
+class ModelError(RuntimeError):
+    """The endpoint failed. This is not the model's answer being wrong."""
+
+
+@dataclass(frozen=True)
+class Reply:
+    text: str
+    seconds: float
+    output_tokens: int | None
+
+
+def prompt(tracks: Sequence[Track]) -> str:
+    """`tracks` must already be shuffled; the opener comes first."""
+    rows = ["id | key | bpm | energy | length"]
+    for t in sorted(tracks, key=lambda t: t.id):
+        length = f"{t.seconds // 60}:{t.seconds % 60:02d}" if t.seconds else "?"
+        rows.append(f"{t.id} | {t.key or '?'} | {t.bpm or '?'} | {t.energy or '?'} | {length}")
+    return PROMPT.format(opener=tracks[0].id, table="\n".join(rows), count=len(tracks))
+
+
+def parse(text: str, tracks: Sequence[Track]) -> list[str] | None:
+    """The last JSON array in the reply that is a valid order, else None."""
+    wanted = sorted(t.id for t in tracks)
+    decoder, found = json.JSONDecoder(), None
+    for start in (i for i, char in enumerate(text) if char == "["):
+        try:
+            value, _ = decoder.raw_decode(text[start:])
+        except ValueError:
+            continue
+        if not all(isinstance(v, str) for v in value) or sorted(value) != wanted:
+            continue
+        if value[0] == tracks[0].id:
+            found = value
+    return found
+
+
+def chat(base_url: str, model: str, content: str, timeout: float = 600) -> Reply:
+    body = {
+        "model": model,
+        "temperature": 0,
+        "messages": [{"role": "user", "content": content}],
+    }
+    headers = {"Content-Type": "application/json"}
+    if key := os.environ.get("DJBENCH_API_KEY"):
+        headers["Authorization"] = f"Bearer {key}"
+    url = base_url.rstrip("/") + "/chat/completions"
+    request = urllib.request.Request(url, json.dumps(body).encode(), headers)
+    start = time.perf_counter()
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            data = json.load(response)
+        text = data["choices"][0]["message"].get("content") or ""
+    except (OSError, ValueError, KeyError, IndexError) as exc:
+        raise ModelError(f"{model} at {base_url}: {exc}") from exc
+    tokens = (data.get("usage") or {}).get("completion_tokens")
+    return Reply(text, time.perf_counter() - start, tokens)
+
+
+def order(
+    tracks: Sequence[Track], ask: Callable[[str], Reply]
+) -> tuple[list[str] | None, list[Reply]]:
+    """One try, and one more if the answer isn't a valid order."""
+    replies = [ask(prompt(tracks))]
+    result = parse(replies[0].text, tracks)
+    if result is None:
+        nudge = "\n\nYour last answer was not a JSON array with every id exactly once. Try again."
+        replies.append(ask(prompt(tracks) + nudge))
+        result = parse(replies[1].text, tracks)
+    return result, replies

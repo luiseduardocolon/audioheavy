@@ -11,6 +11,8 @@ Live site: [audioheavy.com](https://audioheavy.com)
 | Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages |
 | Mix catalog `data/mixes.json` + JSON Schema | ✅ In repo (11 shows; BPM and keys for 2 from Rekordbox, the rest pending) |
 | Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | 🧪 Runs Mondays once merged |
+| Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 120 of 133 shows; names for the 21 whose Mixcloud page lists them |
+| [DJ benchmark](bench/README.md): can a model on a laptop rebuild a set? | 🧪 Scoring and baselines ready; first model run pending |
 | CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
 | FastAPI + uv API (`api/`) | 🧪 In repo, tested, **not deployed** |
 | Cloudflare DNS (DNS only) + Web Analytics (JS snippet) | ✅ Live; audioheavy.org redirects here. See [docs/cloudflare-dns-checklist.md](docs/cloudflare-dns-checklist.md) |
@@ -61,6 +63,10 @@ Edit `data/mixes.json`. The schema in `data/mixes.schema.json` and the API's Pyd
 `.github/workflows/mixcloud-sync.yml` reads the public Mixcloud API every Monday and opens one pull request. It adds missing shows, fills missing dates and lengths, and never overwrites anything already in the catalog. Plays, favorites and followers go into `data/metrics.csv`; a blank means Mixcloud didn't share the number.
 
 One setting has to be on for it to open pull requests: *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests*. To run it early, use *Actions → Mixcloud sync → Run workflow*.
+
+### Track lists
+
+`data/tracklists.json` is built by `bench/` from Rekordbox recordings, and from the lists written in Mixcloud descriptions for shows whose recording has none. The weekly sync adds names for new shows. Published shows only; a track without a name has none on its Mixcloud page.
 
 ## Brand
 
