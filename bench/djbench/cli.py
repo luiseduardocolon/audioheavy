@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .models import ModelError, chat
 from .prepare import Library, described, recorded
-from .run import load_sets, run_baselines, run_model
+from .run import Answers, load_sets, run_baselines, run_model
 
 LM_STUDIO = "http://localhost:1234/v1"
 NOTE = (
@@ -91,6 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--model", action="append", required=True, help="repeat for more models")
     run.add_argument("--base-url", default=LM_STUDIO, help=f"default: {LM_STUDIO} (LM Studio)")
     run.add_argument("--limit", type=int, help="only the first N sets, for a quick try")
+    run.add_argument("--fresh", action="store_true", help="ask again, ignoring kept answers")
     run.add_argument("--out", type=Path, default=Path("results"))
     args = parser.parse_args(argv)
 
@@ -105,12 +106,19 @@ def main(argv: list[str] | None = None) -> int:
 
     sets = dict(list(sets.items())[: args.limit])
     rows = run_baselines(sets)
+    kept = args.out / "answers.json"
+    if args.fresh:
+        kept.unlink(missing_ok=True)
+    answers = Answers(kept)
     try:
         for model in args.model:
             print(f"{model}: {len(sets)} sets")
-            rows.append(run_model(model, sets, lambda p, m=model: chat(args.base_url, m, p)))
-    except ModelError as exc:
-        print(f"Stopped, nothing saved: {exc}", file=sys.stderr)
+            ask = lambda p, m=model: chat(args.base_url, m, p)  # noqa: E731
+            rows.append(run_model(model, sets, ask, answers=answers, source=args.base_url))
+    except (ModelError, KeyboardInterrupt) as exc:
+        reason = str(exc) or "you stopped it"
+        print(f"\nStopped: {reason}", file=sys.stderr)
+        print("Answers so far are kept. Run the same command to carry on.", file=sys.stderr)
         return 1
     now = datetime.now(UTC)
     result = {

@@ -5,9 +5,9 @@ import pytest
 
 from djbench import cli
 from djbench.baselines import curator, key_sort, shuffle
-from djbench.models import Reply, order, parse, prompt
+from djbench.models import ModelError, Reply, chat, order, parse, prompt
 from djbench.music import Track, bpm_distance, in_key, key_distance
-from djbench.run import chance, hand_out, load_sets, run_baselines, run_model
+from djbench.run import Answers, chance, hand_out, load_sets, run_baselines, run_model
 from djbench.score import score
 
 
@@ -154,3 +154,47 @@ def test_cli_saves_results(tmp_path, monkeypatch, capsys):
     assert [c["name"] for c in saved["contestants"]] == ["shuffle", "key-sort", "curator", "tiny"]
     assert saved["sets"] == 1 and saved["partial"] is True
     assert "tiny" in capsys.readouterr().out
+
+
+def test_a_stopped_run_carries_on(tmp_path):
+    sets = {name: make("8A", "9A", "10A", "11A") for name in ("one", "two")}
+    sets["two"] = make("1A", "2A", "3A", "4A")
+    asked = []
+
+    def ask(content, fail_on=None):
+        asked.append(content)
+        if len(asked) == fail_on:
+            raise ModelError("server went away")
+        return Reply('["t0", "t1", "t2", "t3"]', 1.0, 10)
+
+    path = tmp_path / "answers.json"
+    with pytest.raises(ModelError):
+        run_model(
+            "m", sets, lambda c: ask(c, 2), log=lambda _: None, answers=Answers(path), source="u"
+        )
+    row = run_model("m", sets, ask, log=lambda _: None, answers=Answers(path), source="u")
+    assert row["transitions"] == 1 and len(asked) == 3
+    # Another model or address never gets these answers.
+    run_model("other", sets, ask, log=lambda _: None, answers=Answers(path), source="u")
+    assert len(asked) == 5
+
+
+def test_no_answer_in_time_is_not_asked_twice():
+    sets, asked = {"one": make("8A", "9A", "10A", "11A")}, []
+
+    def slow(content):
+        asked.append(content)
+        return Reply("", 600.0, None, timed_out=True)
+
+    lines = []
+    row = run_model("m", sets, slow, log=lines.append)
+    assert row["invalid"] == ["one"] and len(asked) == 1
+    assert "no answer in time" in lines[0]
+
+
+def test_chat_reports_a_timeout(monkeypatch):
+    def urlopen(*args, **kwargs):
+        raise TimeoutError
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    assert chat("http://localhost:1/v1", "m", "hi").timed_out
