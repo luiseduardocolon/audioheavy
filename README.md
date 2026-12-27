@@ -70,7 +70,7 @@ One setting has to be on for it to open pull requests: *Settings → Actions →
 
 ## Brand
 
-AUDIOHEAVY header in Paradox (`assets/Paradox.ttf`), habanero orange gradient (`#ff6a00` → `#ff8c1a` → `#ff5500`), teal accents (`#00d4aa`), dark theme (`#0a0a0f`, `#1a1a2e`), Inter for body text.
+AUDIOHEAVY header in Paradox (`assets/Paradox.ttf`), habanero orange gradient (`#ff6a00` → `#ff8c1a` → `#ff5500`), set at -0.02em to match the logo. One accent orange (`#f6821f`, shared with luiscolontech.com) on warm grays (`#0a0908`, `#1a1816`), Inter for body text.
 
 ## Links
 
