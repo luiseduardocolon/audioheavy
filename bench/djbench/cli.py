@@ -7,11 +7,12 @@ import json
 import platform
 import subprocess
 import sys
+import tomllib
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .models import ModelError, chat
+from .models import MAX_TOKENS, ModelError, Reply, chat, thinking_level
 from .prepare import Library, described, recorded
 from .run import Answers, load_sets, run_baselines, run_model
 
@@ -48,6 +49,30 @@ def table(rows: list[dict]) -> str:
             f" {surprises:>10} {speed:>6}"
         )
     return "\n".join(lines)
+
+
+def contestant(name: str, args: argparse.Namespace) -> tuple[str, dict]:
+    """The model behind a name, and its settings: from contestants.toml if listed there."""
+    listed = {}
+    if args.contestants.exists():
+        listed = tomllib.loads(args.contestants.read_text(encoding="utf-8"))
+    settings = dict(listed.get(name, {"thinking": args.thinking and [args.thinking]}))
+    model = settings.pop("model", name)
+    if wanted := settings.pop("thinking", None):
+        if level := thinking_level(args.base_url, model, wanted):
+            settings["thinking"] = level
+        else:
+            print(f"  {model} has no thinking switch in LM Studio, so it runs as it comes")
+    if args.max_tokens != MAX_TOKENS:
+        settings["max_tokens"] = args.max_tokens
+    return model, settings
+
+
+def latest(sets: dict, catalog: Path, count: int) -> dict:
+    """The most recently published sets, newest first."""
+    mixes = json.loads(catalog.read_text(encoding="utf-8"))["mixes"]
+    dates = {m["slug"]: m["published"] or "" for m in mixes}
+    return {k: sets[k] for k in sorted(sets, key=lambda k: dates.get(k, ""), reverse=True)[:count]}
 
 
 def build(args: argparse.Namespace) -> int:
@@ -88,9 +113,22 @@ def main(argv: list[str] | None = None) -> int:
     prep.add_argument("--private", type=Path, default=Path("private"))
     commands.add_parser("baselines", help="score the contestants that need no model")
     run = commands.add_parser("run", help="score one or more models, and the baselines")
-    run.add_argument("--model", action="append", required=True, help="repeat for more models")
+    run.add_argument(
+        "--model",
+        action="append",
+        required=True,
+        help="a name from contestants.toml, or any model; repeat",
+    )
     run.add_argument("--base-url", default=LM_STUDIO, help=f"default: {LM_STUDIO} (LM Studio)")
+    run.add_argument("--contestants", type=Path, default=Path("contestants.toml"))
+    run.add_argument("--latest", type=int, metavar="N", help="only the N newest sets")
     run.add_argument("--limit", type=int, help="only the first N sets, for a quick try")
+    run.add_argument(
+        "--thinking",
+        choices=["off", "low", "medium", "high", "on"],
+        help="how much the model may think first (LM Studio only; default: the model's own)",
+    )
+    run.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="longest answer allowed")
     run.add_argument("--fresh", action="store_true", help="ask again, ignoring kept answers")
     run.add_argument("--out", type=Path, default=Path("results"))
     args = parser.parse_args(argv)
@@ -104,6 +142,8 @@ def main(argv: list[str] | None = None) -> int:
         print(table(run_baselines(sets)))
         return 0
 
+    if args.latest:
+        sets = latest(sets, args.sets.with_name("mixes.json"), args.latest)
     sets = dict(list(sets.items())[: args.limit])
     rows = run_baselines(sets)
     kept = args.out / "answers.json"
@@ -111,10 +151,16 @@ def main(argv: list[str] | None = None) -> int:
         kept.unlink(missing_ok=True)
     answers = Answers(kept)
     try:
-        for model in args.model:
-            print(f"{model}: {len(sets)} sets")
-            ask = lambda p, m=model: chat(args.base_url, m, p)  # noqa: E731
-            rows.append(run_model(model, sets, ask, answers=answers, source=args.base_url))
+        for name in args.model:
+            print(f"{name}: {len(sets)} sets")
+            model, settings = contestant(name, args)
+            source = " ".join([args.base_url, *(f"{k}={settings[k]}" for k in sorted(settings))])
+
+            def ask(content: str, model: str = model, settings: dict = settings) -> Reply:
+                return chat(args.base_url, model, content, settings)
+
+            row = run_model(model, sets, ask, answers=answers, source=source)
+            rows.append(row | {"name": name, "model": model, "settings": settings})
     except (ModelError, KeyboardInterrupt) as exc:
         reason = str(exc) or "you stopped it"
         print(f"\nStopped: {reason}", file=sys.stderr)
@@ -125,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         "date": now.date().isoformat(),
         "hardware": hardware(),
         "sets": len(sets),
+        "latest": args.latest,
         "partial": args.limit is not None,
         "contestants": rows,
     }

@@ -117,7 +117,7 @@ class Answers:
             proposal, replies = order(tracks, ask)
             self.kept[key] = {
                 "order": proposal,
-                "replies": [[r.seconds, r.output_tokens, r.timed_out] for r in replies],
+                "replies": [[r.seconds, r.output_tokens, r.timed_out, r.cut_off] for r in replies],
             }
             if self.path:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +148,9 @@ def run_model(
         kept = scores[set_id].transitions
         found = f"{kept:.0%} of transitions"
         if proposal is None:
-            found = "no answer in time" if new[-1].timed_out else "no valid order"
+            found = "no valid order"
+            if new[-1].timed_out or new[-1].cut_off:
+                found = "no answer in time" if new[-1].timed_out else "answer never ended"
         took = sum(r.seconds for r in new)
         log(f"  {number}/{len(sets)} {set_id}: {found}, {took:.0f} s")
     seconds = sum(r.seconds for r in replies)
