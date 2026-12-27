@@ -84,6 +84,17 @@ def fetch_all(client: httpx.Client, user: str) -> tuple[dict, list[dict]]:
     return profile, shows
 
 
+def fetch_descriptions(client: httpx.Client, shows: list[dict]) -> dict[str, str]:
+    """Each show's description, which often holds the track list."""
+    result = {}
+    for show in shows:
+        url = API + show["key"]
+        if not _is_api_url(url):
+            raise SyncError("show key leaves the Mixcloud API")
+        result[slug_of(show)] = _get(client, url).get("description") or ""
+    return result
+
+
 def slug_of(show: dict) -> str:
     """Catalog slug: lowercase, with anything outside a-z, 0-9 and - made a hyphen."""
     raw = show["url"].rstrip("/").rsplit("/", 1)[-1].lower()
@@ -205,6 +216,10 @@ def main(argv: list[str] | None = None) -> int:
         write_metrics(METRICS, metric_rows(profile, shows, today))
     print(summary(added, filled, shows))
     if args.dry_run:
+        with httpx.Client(timeout=20.0) as client:
+            for slug, text in fetch_descriptions(client, shows).items():
+                print(f"DESCRIPTION {json.dumps([slug, text], ensure_ascii=False)}")
+            print(f"FIELDS {sorted(_get(client, API + shows[0]['key']))}")
         for label, slugs in (("Would add", added), ("Would fill a gap in", filled)):
             print(f"{label}: {', '.join(slugs) or 'nothing'}")
     return 0
