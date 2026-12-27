@@ -39,6 +39,7 @@
   --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --max-width: 800px;
+  --gutter: 1.5rem; /* the space beside the page, as on body */
   --transition: 0.3s ease;
 }
 
@@ -69,7 +70,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.5rem;
+  padding: 2rem var(--gutter);
   /* Subtle gradient background */
   background: linear-gradient(
     160deg,
@@ -116,15 +117,6 @@ body {
   letter-spacing: 0.15em;
   text-transform: uppercase;
   margin-top: 0.25rem;
-}
-
-/* --- Divider --- */
-.divider {
-  width: 60px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  margin: 2rem auto;
-  border: none;
 }
 
 /* --- Status Section --- */
@@ -265,8 +257,12 @@ body {
     justify-content: center;
   }
 
+  :root {
+    --gutter: 1rem;
+  }
+
   body {
-    padding: 1.5rem 1rem;
+    padding: 1.5rem var(--gutter);
   }
 }
 
@@ -468,45 +464,6 @@ section {
 }
 
 /* --- Archive --- */
-.archive__grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1rem;
-  text-align: left;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 1.1rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  transition: border-color var(--transition), transform var(--transition);
-}
-
-.card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-.card__title {
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.card__title a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.card__title a:hover {
-  color: var(--accent-light);
-}
-
 .archive__more {
   margin: -0.5rem 0 1.25rem;
 }
@@ -515,59 +472,191 @@ section {
   margin-left: 1.25rem;
 }
 
-.card__meta {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+/* The banner and the wall run wider than the text around them. */
+.banner,
+.wall {
+  margin-inline: calc(50% - min(50vw - var(--gutter), 560px));
 }
 
-.card__tags {
+.wall {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 40vw), 1fr));
+  gap: 1.75rem 1.25rem;
+  text-align: left;
 }
 
-.tag {
-  font-size: 0.7rem;
-  padding: 0.15rem 0.55rem;
-  border-radius: 50px;
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--text-secondary);
+/* Play sits beside the title, so nothing covers the picture. */
+.wall__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  column-gap: 0.75rem;
 }
 
-.tag--data {
-  background: var(--accent-tint);
+.wall__art {
+  grid-column: 1 / -1;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg-card);
+}
+
+.wall__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: var(--x) var(--y);
+  transition: transform 1.2s ease-out;
+}
+
+/* A slow push toward the best detail, while you point at it or tab to it. */
+.wall__item:hover img,
+.wall__item:focus-within img {
+  transform: scale(1.3);
+  transition-duration: 5s;
+}
+
+.wall__title {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.wall__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The title's link covers the whole tile. */
+.wall__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+
+.wall__title a:focus-visible {
+  outline: none;
+}
+
+.wall__title a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wall__item:hover .wall__title {
   color: var(--accent-light);
 }
 
-.card__actions {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 0.85rem;
+.wall__meta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-.card__play {
-  font: inherit;
-  font-weight: 600;
-  padding: 0.4rem 1rem;
-  border-radius: 8px;
-  border: none;
+.wall__play {
+  grid-area: 2 / 2 / 4 / 3;
+  position: relative;
+  margin-top: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
   cursor: pointer;
   color: var(--accent-light);
   background: var(--accent-tint);
   transition: background var(--transition), color var(--transition);
 }
 
-.card:hover .card__play,
-.card__play:focus-visible {
+.wall__play:hover,
+.wall__play:focus-visible {
   color: var(--bg-primary);
   background: var(--accent);
 }
 
-.card__play:hover {
-  box-shadow: 0 0 15px var(--accent-glow);
+/* --- Banner --- */
+.banner {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  margin-block: 2rem 3rem;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg-card);
+}
+
+.banner__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--x) var(--y);
+  transform-origin: var(--x) var(--y);
+  opacity: 0;
+  transition: opacity 1.6s;
+}
+
+.banner__art.is-on {
+  opacity: 1;
+  animation: drift 10s linear both;
+}
+
+.is-paused .banner__art {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.25); }
+}
+
+.banner__caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 4rem 1.25rem 1rem;
+  text-align: left;
+  background: linear-gradient(transparent, rgba(10, 9, 8, 0.9));
+}
+
+.banner__link {
+  font-size: clamp(1.15rem, 3vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.banner__pause {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  background: rgba(10, 9, 8, 0.7);
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.banner__pause:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .banner {
+    aspect-ratio: 1;
+  }
 }
 
 /* --- Built in public --- */
@@ -590,9 +679,19 @@ section {
 
 @media (prefers-reduced-motion: reduce) {
   .fade-in,
-  .card,
-  .card__play,
-  .chip {
+  .chip,
+  .wall__art img,
+  .wall__play,
+  .banner__art {
     transition: none;
+  }
+
+  .wall__item:hover img,
+  .wall__item:focus-within img {
+    transform: none;
+  }
+
+  .banner__art.is-on {
+    animation: none;
   }
 }

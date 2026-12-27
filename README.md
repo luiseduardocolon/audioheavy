@@ -46,6 +46,8 @@ The matcher never invents data: a mix without BPM or key never matches a BPM or 
 - `data/tracklists.json` has the tracks in the order played: name, key, tempo, energy.
 - `data/playback.json` has the second each track starts and the id of the show's YouTube copy. Rebuild it with `tools/build_playback.py` whenever the track lists are rebuilt from the recordings. If the two stop lining up, a test fails, and the page falls back to a list that can't be clicked.
 - `js/config.js` has one switch, `TRACK_NAMES`. `"full"` shows the whole list. `"as-played"` reveals each name when the player reaches it, and artist pages then name shows only.
+- `BANNER` in `js/config.js` lists the shows whose covers take turns on the home page.
+- `assets/covers/` holds two sizes of every cover, copied from Mixcloud by `uv run tools/covers.py`. Run it when a new show is published. Until then, that show's tile has no picture. `data/covers.json` has the point each close-up moves toward. Points set by hand there stay.
 - YouTube loads only when a visitor picks it.
 
 ## Local development

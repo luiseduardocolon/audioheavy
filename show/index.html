@@ -42,14 +42,17 @@
     </p>
 
     <div class="show" id="show" hidden>
-      <section class="show__player" aria-label="Player">
-        <div class="switch" id="switch" role="group" aria-label="Play from" hidden>
-          <button class="switch__option" type="button" data-source="mixcloud" aria-pressed="true">Mixcloud</button>
-          <button class="switch__option" type="button" data-source="youtube" aria-pressed="false">YouTube</button>
-        </div>
-        <div class="show__embed" id="embed"></div>
-        <p class="show__message" id="message" role="status"></p>
-      </section>
+      <div class="show__side">
+        <div class="show__cover" id="cover" hidden></div>
+        <section class="show__player" aria-label="Player">
+          <div class="switch" id="switch" role="group" aria-label="Play from" hidden>
+            <button class="switch__option" type="button" data-source="mixcloud" aria-pressed="true">Mixcloud</button>
+            <button class="switch__option" type="button" data-source="youtube" aria-pressed="false">YouTube</button>
+          </div>
+          <div class="show__embed" id="embed"></div>
+          <p class="show__message" id="message" role="status"></p>
+        </section>
+      </div>
 
       <section class="show__map" id="map-section" aria-labelledby="map-title" hidden>
         <h2 id="map-title">Set map</h2>

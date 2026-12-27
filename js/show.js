@@ -3,6 +3,7 @@ import { TRACK_NAMES } from "./config.js";
 import { Player } from "./player.js";
 import { drawMap } from "./setmap.js";
 import { formatDuration } from "./lib/matcher.js";
+import { coverImage } from "./lib/covers.js";
 import { $, el, load } from "./lib/dom.js";
 import {
   artistIndex, artistsOf, clock, inKey, isRevealed, listed, sameLength, setTempos, splitName, startsFor, trackAt,
@@ -25,7 +26,20 @@ function facts(mix, tempos) {
   return rows.filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)));
 }
 
-function render(mix, show, playback, known) {
+/** The cover drifts while the show plays and holds still when it pauses. */
+function moveCover() {
+  let last = null;
+  let timer = 0;
+  return (position) => {
+    if (position == null || position === last) return;
+    last = position;
+    $("cover").classList.add("is-moving");
+    clearTimeout(timer);
+    timer = setTimeout(() => $("cover").classList.remove("is-moving"), 2500);
+  };
+}
+
+function render(mix, show, playback, known, covers) {
   const tracks = show?.tracks ?? [];
   const starts = startsFor(show, playback);
   const tempos = setTempos(tracks);
@@ -36,13 +50,17 @@ function render(mix, show, playback, known) {
   const cutShort = Boolean(playback?.youtube) && !sameLength(mix, playback);
   const offTime = () => cutShort && player.source === "youtube";
 
+  const drift = moveCover();
   const say = (...text) => $("message").replaceChildren(...text);
 
   const player = new Player($("embed"), {
     mixcloudUrl: mix.mixcloud_url,
     youtube: playback?.youtube,
     title: mix.title,
-    onProgress: progress,
+    onProgress: (position) => {
+      drift(position);
+      progress(position);
+    },
     onError: () =>
       say("YouTube can't play this one here. ", el("a", { href: $("youtube-link").href }, "Open it on YouTube"), "."),
   });
@@ -163,6 +181,11 @@ function render(mix, show, playback, known) {
   $("title").textContent = mix.title;
   $("facts").replaceChildren(...facts(mix, tempos));
   $("mixcloud-link").href = mix.mixcloud_url;
+  const cover = coverImage(covers, mix.slug, 900, { alt: `Cover of ${mix.title}` });
+  if (cover) {
+    $("cover").append(cover);
+    $("cover").hidden = false;
+  }
   $("tracks").replaceChildren(...rows.map((r) => r.row));
   $("tracks-note").textContent = !tracks.length
     ? "This show doesn't have a track list yet."
@@ -214,8 +237,8 @@ function render(mix, show, playback, known) {
 async function init() {
   const slug = query.get("s");
   try {
-    const [catalog, lists, playback] = await Promise.all(
-      ["mixes.json", "tracklists.json", "playback.json"].map(load),
+    const [catalog, lists, playback, covers] = await Promise.all(
+      ["mixes.json", "tracklists.json", "playback.json"].map(load).concat(load("covers.json").catch(() => ({}))),
     );
     const mix = catalog.mixes.find((m) => m.slug === slug);
     if (!mix) {
@@ -223,7 +246,7 @@ async function init() {
       $("lead").replaceChildren("Nothing here goes by that name. ", el("a", { href: "../#archive-title" }, "See every mix"), ".");
       return;
     }
-    render(mix, lists.shows[slug], playback.shows[slug], artistIndex(listed(catalog.mixes, lists.shows)).known);
+    render(mix, lists.shows[slug], playback.shows[slug], artistIndex(listed(catalog.mixes, lists.shows)).known, covers);
   } catch (err) {
     $("title").textContent = "This show didn't load";
     $("lead").replaceChildren("Reload the page, or listen on ", el("a", { href: "https://www.mixcloud.com/audioheavymusic/" }, "Mixcloud"), ".");

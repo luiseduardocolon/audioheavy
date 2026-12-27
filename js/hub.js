@@ -1,26 +1,15 @@
 /**
  * AudioHeavy set hub: loads data/mixes.json, renders the featured player,
- * the archive and the Vibe / BPM Matcher. No backend, no tracking.
+ * the banner, the wall of covers and the Vibe / BPM Matcher. No backend, no tracking.
  */
+import { startBanner } from "./banner.js";
+import { coverImage } from "./lib/covers.js";
+import { $, el, load, svg } from "./lib/dom.js";
 import { VIBES, formatDuration, rank, widgetUrl } from "./lib/matcher.js";
 
-const $ = (id) => document.getElementById(id);
-const state = { mixes: [], vibe: null };
+const state = { mixes: [], covers: {}, vibe: null };
 
 const CAMELOT_KEYS = Array.from({ length: 12 }, (_, i) => [`${i + 1}A`, `${i + 1}B`]).flat();
-
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") node.className = v;
-    else if (k.startsWith("data-")) node.setAttribute(k, v);
-    else node[k] = v;
-  }
-  for (const child of children) {
-    if (child != null) node.append(child);
-  }
-  return node;
-}
 
 const showUrl = (mix) => `show/?s=${mix.slug}`;
 
@@ -32,32 +21,30 @@ function play(mix) {
   $("show-link").href = showUrl(mix);
 }
 
-function card(mix) {
-  const meta = [formatDuration(mix.duration_seconds), mix.published].filter(Boolean).join(" · ");
+/** One tile per show, made once, so filtering doesn't load its picture again. */
+const tiles = new Map();
+
+function tile(mix) {
+  if (!tiles.has(mix.slug)) tiles.set(mix.slug, makeTile(mix));
+  return tiles.get(mix.slug);
+}
+
+function makeTile(mix) {
   const bpm = mix.bpm_min ? `${mix.bpm_min}–${mix.bpm_max} BPM` : null;
-  const keys = mix.camelot_keys?.length ? mix.camelot_keys.join(" ") : null;
-  const button = el("button", { class: "card__play", type: "button" }, "Play");
-  button.addEventListener("click", () => {
+  const listen = () => {
     play(mix);
     $("player").scrollIntoView({ behavior: "smooth", block: "center" });
-  });
+  };
   return el(
     "li",
-    { class: "card" },
-    el("h3", { class: "card__title" }, el("a", { href: showUrl(mix) }, mix.title)),
-    meta ? el("p", { class: "card__meta" }, meta) : null,
+    { class: "wall__item" },
+    el("div", { class: "wall__art" }, coverImage(state.covers, mix.slug, 480, { loading: "lazy" })),
+    el("h3", { class: "wall__title" }, el("a", { href: showUrl(mix) }, mix.title)),
+    el("p", { class: "wall__meta" }, [formatDuration(mix.duration_seconds), bpm].filter(Boolean).join(", ")),
     el(
-      "ul",
-      { class: "card__tags" },
-      ...mix.genres.map((g) => el("li", { class: "tag" }, g)),
-      bpm ? el("li", { class: "tag tag--data" }, bpm) : null,
-      keys ? el("li", { class: "tag tag--data" }, keys) : null,
-    ),
-    el(
-      "div",
-      { class: "card__actions" },
-      button,
-      el("a", { href: showUrl(mix) }, "Show page"),
+      "button",
+      { class: "wall__play", type: "button", "aria-label": `Play ${mix.title}`, onclick: listen },
+      svg("svg", { viewBox: "0 0 24 24", width: 20, height: 20, "aria-hidden": "true" }, svg("path", { d: "M8 5v14l11-7z", fill: "currentColor" })),
     ),
   );
 }
@@ -79,7 +66,7 @@ function criteria() {
 function render() {
   const c = criteria();
   const results = rank(state.mixes, c);
-  $("archive").replaceChildren(...results.map(card));
+  $("archive").replaceChildren(...results.map(tile));
 
   const withBpm = state.mixes.filter((m) => m.bpm_min != null).length;
   const usesData = c.bpmMin != null || c.bpmMax != null || c.key;
@@ -93,8 +80,7 @@ function render() {
 function buildControls() {
   const vibes = $("vibes");
   for (const [id, vibe] of Object.entries(VIBES)) {
-    const b = el("button", { class: "chip", type: "button", "data-vibe": id }, vibe.label);
-    b.setAttribute("aria-pressed", "false");
+    const b = el("button", { class: "chip", type: "button", "data-vibe": id, "aria-pressed": "false" }, vibe.label);
     b.addEventListener("click", () => {
       state.vibe = state.vibe === id ? null : id;
       for (const chip of vibes.querySelectorAll(".chip")) {
@@ -122,10 +108,11 @@ function buildControls() {
 
 async function init() {
   try {
-    const resp = await fetch("data/mixes.json", { cache: "no-cache" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
+    // The page still works if the covers don't load.
+    const [data, covers] = await Promise.all([load("mixes.json"), load("covers.json").catch(() => ({}))]);
     state.mixes = data.mixes;
+    state.covers = covers;
+    startBanner(state.mixes, covers);
     const featured = state.mixes.find((m) => m.featured) ?? state.mixes[0];
     if (featured) play(featured);
     buildControls();
