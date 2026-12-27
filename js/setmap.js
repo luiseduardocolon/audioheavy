@@ -126,7 +126,7 @@ export function drawMap(node, { show, starts, duration, label, onPick, onPoint }
     playing(index, position) {
       bars.forEach((b, i) => b.classList.toggle("is-playing", i === index));
       if (end) {
-        const px = x(Math.min(position / end, 1));
+        const px = position < 0 ? -10 : x(Math.min(position / end, 1));
         head.setAttribute("x1", px);
         head.setAttribute("x2", px);
       }

@@ -5,7 +5,7 @@ import { drawMap } from "./setmap.js";
 import { formatDuration } from "./lib/matcher.js";
 import { $, el, load } from "./lib/dom.js";
 import {
-  artistIndex, artistsOf, clock, inKey, isRevealed, listed, setTempos, splitName, startsFor, trackAt,
+  artistIndex, artistsOf, clock, inKey, isRevealed, listed, sameLength, setTempos, splitName, startsFor, trackAt,
 } from "./lib/tracks.js";
 
 const query = new URLSearchParams(location.search);
@@ -32,6 +32,10 @@ function render(mix, show, playback, known) {
   const state = { on: -1, reached: -1 };
   let map = null;
 
+  // Start times count from the Mixcloud audio. A trimmed YouTube copy can't use them.
+  const cutShort = Boolean(playback?.youtube) && !sameLength(mix, playback);
+  const offTime = () => cutShort && player.source === "youtube";
+
   const say = (...text) => $("message").replaceChildren(...text);
 
   const player = new Player($("embed"), {
@@ -43,27 +47,30 @@ function render(mix, show, playback, known) {
       say("YouTube can't play this one here. ", el("a", { href: $("youtube-link").href }, "Open it on YouTube"), "."),
   });
 
-  function choose(source) {
+  function choose(source, from = player.position) {
     if (source === player.source) return;
-    const from = player.position;
     player.use(source);
     for (const b of $("switch").children) {
       b.setAttribute("aria-pressed", String(b.dataset.source === source));
     }
     $("embed").classList.toggle("show__embed--video", source === "youtube");
-    say();
-    jump(from);
+    jump(from).then(() => {
+      if (offTime() && starts && !$("message").textContent) {
+        say("The YouTube copy of this show is shorter, so picking a track switches back to Mixcloud.");
+      }
+    });
+    if (offTime()) progress(null);
   }
 
   async function jump(seconds) {
     say();
     try {
       if (await player.playFrom(seconds)) return;
-      const other = player.source === "mixcloud" && playback?.youtube;
+      const other = player.source === "mixcloud" && playback?.youtube && !cutShort;
       say(
         "Mixcloud didn't allow that jump. ",
         ...(other
-          ? [el("button", { class: "link", type: "button", onclick: () => { player.position = seconds; choose("youtube"); } }, "Play it on YouTube"), " instead."]
+          ? [el("button", { class: "link", type: "button", onclick: () => choose("youtube", seconds) }, "Play it on YouTube"), " instead."]
           : ["Without a paid Mixcloud plan, some listeners can only skip forward."]),
       );
     } catch {
@@ -71,7 +78,11 @@ function render(mix, show, playback, known) {
     }
   }
 
-  const pick = (i) => starts && jump(starts[i]);
+  const pick = (i) => {
+    if (!starts) return;
+    if (offTime()) choose("mixcloud", starts[i]);
+    else jump(starts[i]);
+  };
 
   function nameCells(track, i) {
     if (!isRevealed(TRACK_NAMES, i, state.reached)) {
@@ -129,8 +140,8 @@ function render(mix, show, playback, known) {
 
   function progress(position) {
     if (!starts) return;
-    const on = trackAt(starts, position);
-    map?.playing(on, position);
+    const on = position == null || offTime() ? -1 : trackAt(starts, position);
+    if (on >= 0 || state.on >= 0) map?.playing(on, on >= 0 ? position : -1);
     if (on === state.on) return;
     state.on = on;
     rows.forEach(({ row }, i) => {

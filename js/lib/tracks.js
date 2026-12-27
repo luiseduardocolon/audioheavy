@@ -177,6 +177,15 @@ export function startsFor(show, playback) {
   return starts.every((s, i) => i === 0 || s > starts[i - 1]) ? starts : null;
 }
 
+/**
+ * Does the YouTube copy run as long as the show? A shorter one has a piece cut
+ * out, so the start times are wrong somewhere in it.
+ */
+export function sameLength(mix, playback) {
+  const [show, video] = [mix.duration_seconds, playback?.youtube_seconds];
+  return Boolean(show && video) && Math.abs(show - video) <= 5;
+}
+
 /** Which track is on at this second. -1 before the first one. */
 export function trackAt(starts, position) {
   let on = -1;

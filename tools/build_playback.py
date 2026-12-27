@@ -4,8 +4,9 @@
 
 The start times come from the same recordings, read with the same code, as
 data/tracklists.json, so the two files line up track by track. A show whose
-track count differs is left out rather than guessed. The CSV has two columns,
-slug and YouTube video id.
+track count differs is left out rather than guessed. The CSV has three columns:
+slug, YouTube video id and the video's length in seconds. A few videos are
+shorter than the show, and the length is how the page knows.
 """
 
 from __future__ import annotations
@@ -54,17 +55,22 @@ def main() -> int:
     tracklists = json.loads((ROOT / "data/tracklists.json").read_text("utf-8"))["shows"]
     starts, skipped = starts_by_show(args.cues, tracklists)
     with args.youtube.open(newline="", encoding="utf-8") as fh:
-        videos = {row["slug"]: row["video"] for row in csv.DictReader(fh)}
-    if bad := [v for v in videos.values() if not VIDEO_ID.match(v)]:
+        videos = {row["slug"]: row for row in csv.DictReader(fh)}
+    if bad := [v["video"] for v in videos.values() if not VIDEO_ID.match(v["video"])]:
         parser.error(f"not YouTube ids: {bad}")
 
     shows = {}
     for slug in sorted({*starts, *videos}):
-        shows[slug] = {"starts": starts.get(slug), "youtube": videos.get(slug)}
+        video = videos.get(slug)
+        shows[slug] = {
+            "starts": starts.get(slug),
+            "youtube": video and video["video"],
+            "youtube_seconds": video and int(video["seconds"]),
+        }
     data = {
         "updated": date.today().isoformat(),
         "source_note": "Seconds into the show where each track in tracklists.json first comes in, "
-        "from Rekordbox's recording log, and the id of the show's copy on YouTube.",
+        "from Rekordbox's recording log, and the id and length of the show's copy on YouTube.",
         "shows": shows,
     }
     lines = json.dumps(data, indent=1, ensure_ascii=False)

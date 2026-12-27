@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  artistIndex, artistsOf, clock, inKey, isRevealed, knownArtists, listed, remixersOf, setTempos,
+  artistIndex, artistsOf, clock, inKey, isRevealed, knownArtists, listed, remixersOf, sameLength, setTempos,
   slugify, splitName, startsFor, trackAt, wheelCut,
 } from "../js/lib/tracks.js";
 
@@ -64,6 +64,12 @@ test("start times that don't line up with the tracks are not used", () => {
   assert.equal(startsFor(show, { starts: [200, 100] }), null);
   assert.equal(startsFor(show, { starts: null }), null);
   assert.equal(startsFor(undefined, undefined), null);
+});
+
+test("a trimmed YouTube copy is told apart from a full one", () => {
+  assert.equal(sameLength({ duration_seconds: 3595 }, { youtube_seconds: 3596 }), true);
+  assert.equal(sameLength({ duration_seconds: 3595 }, { youtube_seconds: 3351 }), false);
+  assert.equal(sameLength({ duration_seconds: null }, { youtube_seconds: 3351 }), false);
 });
 
 test("trackAt finds the track on air", () => {
