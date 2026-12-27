@@ -131,7 +131,8 @@ def test_public_file_has_no_private_names_and_no_unpublished_sets(tmp_path):
     shows = json.loads(out.read_text())["shows"]
     assert list(shows) == ["live", "typed"]
     assert shows["live"]["order_from"] == "recording" and len(shows["live"]["tracks"]) == 9
-    assert all(t["name"] is None and t["energy"] == 6 for t in shows["live"]["tracks"])
+    assert shows["live"]["tracks"][0]["name"] == "Secret 1 - X"
+    assert all(t["energy"] == 6 for t in shows["live"]["tracks"])
     assert shows["typed"]["tracks"][0]["name"] == "Secret 3 - X"
     assert shows["typed"]["tracks"][0]["key"] == "3A"
     assert "Secret 1" in (tmp_path / "private" / "report.json").read_text()

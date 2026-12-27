@@ -46,18 +46,22 @@ the `DJBENCH_API_KEY` environment variable. Hosted models can cost money.
 ## Where the sets come from
 
 [`data/tracklists.json`](../data/tracklists.json) holds published shows in the
-order they were played. The benchmark uses the shows with at least 8 tracks and
-a key and tempo for at least 90% of them.
+order they were played. The benchmark uses the shows whose order comes from the
+DJ's own recording, with at least 8 tracks and a key and tempo for at least 90%
+of them. Orders typed on Mixcloud are for the site only.
 
 To rebuild it from the source files, which stay private:
 
 ```bash
-uv run djbench prepare --cues FOLDER --library rekordbox.xml --names names.json
+uv run djbench prepare --cues FOLDER --library rekordbox.xml --names names.json \
+  --corrections corrections.json
 ```
 
 - `.cue` files give the order. Rekordbox saves one with each recording.
 - `names.json` gives track lists from Mixcloud descriptions, for shows whose
   recording has none.
+- Other names come from the files' tags, tidied by rules to the same style as
+  those lists. `corrections.json` holds the ones rules can't untangle.
 - The Rekordbox export gives key and tempo, plus Mixed In Key's energy.
 
 ## Limits
@@ -66,5 +70,5 @@ uv run djbench prepare --cues FOLDER --library rekordbox.xml --names names.json
   how good a DJ it is.
 - Keys and tempos are Rekordbox's analysis, which is sometimes wrong. Mixed In
   Key disagrees on the key of about 3 tracks in 10.
-- For recorded shows the order comes from the recording log, where a track
-  counts when it first comes in. For the rest it's the list on Mixcloud.
+- The order comes from the recording log, where a track counts when it first
+  comes in.
