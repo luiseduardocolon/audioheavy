@@ -151,7 +151,7 @@ def test_cli_saves_results(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "chat", lambda url, model, content, *rest: Reply("[]", 1.0, None))
     argv = ["--sets", str(write(tmp_path, a=8, b=9)), "run", "--model", "tiny"]
     assert cli.main([*argv, "--limit", "1", "--out", str(tmp_path / "out")]) == 0
-    saved = json.loads(next((tmp_path / "out").glob("*.json")).read_text())
+    saved = json.loads(next((tmp_path / "out").glob("20*.json")).read_text())
     assert [c["name"] for c in saved["contestants"]] == ["shuffle", "key-sort", "curator", "tiny"]
     assert saved["sets"] == 1 and saved["partial"] is True
     assert "tiny" in capsys.readouterr().out
