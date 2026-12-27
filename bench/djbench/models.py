@@ -66,12 +66,12 @@ def parse(text: str, tracks: Sequence[Track]) -> list[str] | None:
     return found
 
 
-def ask(url: str, body: dict, timeout: float) -> tuple[dict | None, float]:
+def call(url: str, body: dict | None = None, timeout: float = 600) -> tuple[dict | None, float]:
     """The endpoint's JSON and how long it took. None means it ran out of time."""
     headers = {"Content-Type": "application/json"}
     if key := os.environ.get("DJBENCH_API_KEY"):
         headers["Authorization"] = f"Bearer {key}"
-    request = urllib.request.Request(url, json.dumps(body).encode(), headers)
+    request = urllib.request.Request(url, json.dumps(body).encode() if body else None, headers)
     start = time.perf_counter()
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -80,29 +80,48 @@ def ask(url: str, body: dict, timeout: float) -> tuple[dict | None, float]:
         return None, time.perf_counter() - start
     except urllib.error.HTTPError as exc:
         reason = exc.read().decode("utf-8", "replace")[:300]
-        raise ModelError(f"{body['model']} at {url}: {exc}. {reason}") from exc
+        raise ModelError(f"{url}: {exc}. {reason}") from exc
     except (OSError, ValueError) as exc:
-        raise ModelError(f"{body['model']} at {url}: {exc}") from exc
+        raise ModelError(f"{url}: {exc}") from exc
+
+
+def lm_studio(base_url: str, path: str) -> str:
+    """An address in LM Studio's own API, which can set how much a model thinks."""
+    return base_url.rstrip("/").removesuffix("/v1") + "/api/v1/" + path
+
+
+def thinking_level(base_url: str, model: str, wanted: Sequence[str]) -> str | None:
+    """The first wanted level the model offers, or None if it can't be set."""
+    data, _ = call(lm_studio(base_url, "models"), timeout=30)
+    found = {m.get("key"): m for m in (data or {}).get("models", [])}
+    if model not in found:
+        raise ModelError(f"LM Studio doesn't list {model}. It has: {', '.join(map(str, found))}")
+    offered = ((found[model].get("capabilities") or {}).get("reasoning") or {}).get(
+        "allowed_options"
+    )
+    if not offered:
+        return None
+    for level in wanted:
+        if level in offered:
+            return level
+    raise ModelError(f"{model} can't think at {'/'.join(wanted)}. It offers {', '.join(offered)}")
 
 
 def chat(
-    base_url: str,
-    model: str,
-    content: str,
-    thinking: str | None = None,
-    max_tokens: int = MAX_TOKENS,
-    timeout: float = 600,
+    base_url: str, model: str, content: str, settings: dict | None = None, timeout: float = 600
 ) -> Reply:
-    """One answer. Only LM Studio's own API can set how much a model thinks."""
-    body: dict = {"model": model, "temperature": 0}
+    """One answer. `settings` holds thinking, max_tokens and sampling options."""
+    options = {"temperature": 0, "max_tokens": MAX_TOKENS} | (settings or {})
+    thinking, max_tokens = options.pop("thinking", None), options.pop("max_tokens")
+    body: dict = {"model": model, **options}
     if thinking:
-        url = base_url.rstrip("/").removesuffix("/v1") + "/api/v1/chat"
+        url = lm_studio(base_url, "chat")
         body |= {"input": content, "reasoning": thinking, "store": False}
         body["max_output_tokens"] = max_tokens
     else:
         url = base_url.rstrip("/") + "/chat/completions"
         body |= {"messages": [{"role": "user", "content": content}], "max_tokens": max_tokens}
-    data, seconds = ask(url, body, timeout)
+    data, seconds = call(url, body, timeout)
     if data is None:
         return Reply("", seconds, None, timed_out=True)
     try:

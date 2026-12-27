@@ -1,0 +1,37 @@
+# Tuned settings, one table per contestant. `djbench run --model NAME` uses the
+# table with that name; any other name is sent as it is, at temperature 0.
+#
+# Sampling follows each maker's advice for the mode used. `thinking` takes the
+# first level the model offers. The command sends all of this, so the sampling
+# settings in the LM Studio app don't matter.
+
+[qwen4]
+model = "qwen/qwen4-35b-a3b"
+thinking = ["off"]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+
+# The same model, allowed to think a little: does it help?
+[qwen4-thinks]
+model = "qwen/qwen4-35b-a3b"
+thinking = ["low"]
+temperature = 1.0
+top_p = 0.95
+top_k = 20
+
+[minicpm]
+model = "minicpm-v-4.7-35b-a3b"
+thinking = ["off"]
+temperature = 0.7
+top_p = 0.95
+top_k = 100
+repeat_penalty = 1.03
+
+# Its maker lists low as the lightest level.
+[mistral5]
+model = "mistral-5-nano-95b-mlx-48gb"
+thinking = ["off", "low"]
+temperature = 1.0
+top_p = 1.0
+min_p = 0.005
