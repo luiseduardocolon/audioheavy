@@ -40,7 +40,7 @@ function makeTile(mix) {
     { class: "wall__item" },
     el("div", { class: "wall__art" }, coverImage(state.covers, mix.slug, 480, { loading: "lazy" })),
     el("h3", { class: "wall__title" }, el("a", { href: showUrl(mix) }, mix.title)),
-    el("p", { class: "wall__meta" }, [formatDuration(mix.duration_seconds), bpm].filter(Boolean).join(", ")),
+    el("p", { class: "wall__meta" }, ...[formatDuration(mix.duration_seconds), bpm].filter(Boolean).map((v) => el("span", {}, v))),
     el(
       "button",
       { class: "wall__play", type: "button", "aria-label": `Play ${mix.title}`, onclick: listen },
