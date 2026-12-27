@@ -84,6 +84,8 @@ One setting has to be on for it to open pull requests: *Settings → Actions →
 
 AUDIOHEAVY header in Paradox (`assets/Paradox.ttf`), habanero orange gradient (`#ff6a00` → `#ff8c1a` → `#ff5500`), set at -0.02em to match the logo. One accent orange (`#f6821f`, shared with luiscolontech.com) on warm grays (`#0a0908`, `#1a1816`), Inter for body text.
 
+The circle mark is the tab icon (`favicon.svg`, `favicon.ico`) and the phone home screen icon (`apple-touch-icon.png`). The tab version is a simpler drawing with fewer bars, so it stays clear at 16 pixels.
+
 ## Links
 
 - 🎵 [Mixcloud](https://www.mixcloud.com/audioheavymusic/)
