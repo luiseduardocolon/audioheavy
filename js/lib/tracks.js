@@ -23,12 +23,20 @@ export function splitName(name) {
   if (!name) return { title: null, credit: null };
   const at = name.lastIndexOf(" - ");
   if (at < 1) return { title: name, credit: null };
-  return { title: name.slice(0, at).trim(), credit: name.slice(at + 3).trim() || null };
+  let title = name.slice(0, at).trim();
+  let credit = name.slice(at + 3).trim();
+  // "Song - Artist (Someone Remix)": the version belongs to the title.
+  const version = /^(.+?)\s*(\([^()]*\b(?:mix|remix|edit|version|rework|bootleg|take)\))$/i.exec(credit);
+  if (version) {
+    title += title.includes(version[2]) ? "" : ` ${version[2]}`;
+    credit = version[1];
+  }
+  return { title, credit: credit || null };
 }
 
 const FEATURING = /\s+(?:feat\.?|ft\.?|featuring)\s+/i;
 // "x" only in lower case or as a lone capital between spaces: "A x B", "A X B".
-const JOINED = /\s*,\s+(?:(?:&|and)\s+)?|\s*·\s*|\s+&\s+|\s+(?:and|vs\.?|x|X)\s+/;
+const JOINED = /\s*,\s+(?:(?:&|and)\s+)?|\s*·\s*|\s+&\s+|\s+(?:and|vs?\.?|x|X|pres\.?)\s+/;
 
 /** "A, B & C ft D" into its smallest pieces, each with the text that came before it. */
 function pieces(credit) {
@@ -111,10 +119,11 @@ export function remixersOf(title, known) {
   for (const [, inside] of String(title || "").matchAll(/[([]([^()[\]]+)[)\]]/g)) {
     const words = inside.split(/\s+/);
     if (!/^((re)?mix|edit|rework|bootleg|version|dub|mashup)$/i.test(words.at(-1))) continue;
+    // Longest run of words first: "Hawk. & Inndrive Extended" is no credit, "Hawk. & Inndrive" is.
     for (let n = words.length - 1; n > 0; n--) {
-      const slug = slugify(words.slice(0, n).join(" "));
-      if (known.has(slug)) {
-        found.push({ name: words.slice(0, n).join(" "), slug });
+      const credited = artistsOf(words.slice(0, n).join(" "), known).filter((a) => known.has(a.slug));
+      if (credited.length) {
+        found.push(...credited.map(({ name, slug }) => ({ name, slug })));
         break;
       }
     }

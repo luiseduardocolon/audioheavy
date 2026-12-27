@@ -60,7 +60,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   text-wrap: balance;
-  max-width: 24ch;
+  max-width: 32ch;
 }
 
 .page__lead {
@@ -113,6 +113,10 @@
     "player tracks";
   gap: 2rem 3rem;
   margin-top: 1.75rem;
+}
+
+.show:has(> .show__map[hidden]) {
+  grid-template-areas: "player tracks";
 }
 
 .show[hidden] {
@@ -305,8 +309,13 @@
   pointer-events: none;
 }
 
+/* A fixed height: text that wraps must not move the list under the pointer. */
 .map__readout {
-  min-height: 2.9em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  height: 4.8em;
+  overflow: hidden;
   margin-top: 0.5rem;
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
@@ -495,7 +504,11 @@ button.track__time {
     margin-top: 1.25rem;
   }
 
-  .show__player {
+  .show:has(> .show__map[hidden]) {
+    grid-template-areas: "player" "tracks";
+  }
+
+  .page .show__player {
     position: sticky;
     top: 0;
     z-index: 5;
@@ -515,6 +528,10 @@ button.track__time {
 }
 
 @media (min-width: 861px) {
+  .map__readout {
+    height: 3.2em;
+  }
+
   .show__player {
     position: sticky;
     top: 1.5rem;
@@ -524,7 +541,7 @@ button.track__time {
 
 /* Short screens, such as a phone on its side: don't pin the player. */
 @media (max-height: 520px) {
-  .show__player {
+  .page .show__player {
     position: static;
   }
 }

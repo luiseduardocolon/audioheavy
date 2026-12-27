@@ -57,7 +57,7 @@ function card(mix) {
       "div",
       { class: "card__actions" },
       button,
-      el("a", { href: showUrl(mix) }, "Track list"),
+      el("a", { href: showUrl(mix) }, "Show page"),
     ),
   );
 }

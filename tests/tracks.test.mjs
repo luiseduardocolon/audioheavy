@@ -11,6 +11,8 @@ const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import
 test("a name splits at its last dash", () => {
   assert.deepEqual(splitName("I/Y - Live - Lane 8"), { title: "I/Y - Live", credit: "Lane 8" });
   assert.deepEqual(splitName("Aero"), { title: "Aero", credit: null });
+  assert.deepEqual(splitName("Bang - Avicii (Modd Remix)"), { title: "Bang (Modd Remix)", credit: "Avicii" });
+  assert.deepEqual(splitName("Taxi - Trace (UZ)"), { title: "Taxi", credit: "Trace (UZ)" });
   assert.deepEqual(splitName(null), { title: null, credit: null });
 });
 
@@ -43,6 +45,8 @@ test("a remixer counts only when the name is known", () => {
   const known = new Set(["solomun"]);
   assert.deepEqual(remixersOf("One More (Solomun Extended Remix)", known).map((a) => a.slug), ["solomun"]);
   assert.deepEqual(remixersOf("One More (Extended Mix)", known), []);
+  const two = new Set(["hawk", "inndrive"]);
+  assert.deepEqual(remixersOf("Paz (Hawk. & Inndrive Remix)", two).map((a) => a.name), ["Hawk.", "Inndrive"]);
 });
 
 test("artistIndex counts shows, not tracks", () => {

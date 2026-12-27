@@ -52,8 +52,9 @@ export function drawMap(node, { show, starts, duration, label, onPick, onPoint }
   if (known.length) {
     let path = "";
     tempos.forEach((bpm, i) => {
+      // A track without a tempo leaves a gap rather than a guess.
       if (!bpm) return;
-      path += `${path ? "L" : "M"}${at[i][0]},${ty(bpm)}H${at[i][1]}`;
+      path += `${i && tempos[i - 1] ? "L" : "M"}${at[i][0]},${ty(bpm)}H${at[i][1]}`;
     });
     chart.append(svg("path", { class: "map__tempo", d: path }));
     for (const bpm of new Set([high, low])) {

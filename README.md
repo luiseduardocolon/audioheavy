@@ -9,6 +9,7 @@ Live site: [audioheavy.com](https://audioheavy.com)
 | Part | Status |
 |------|--------|
 | Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages |
+| Show pages (`show/`), artist pages (`artists/`): clickable track lists, set map, YouTube option | ✅ Live on GitHub Pages |
 | Mix catalog `data/mixes.json` + JSON Schema | ✅ In repo (11 shows; BPM and keys for 2 from Rekordbox, the rest pending) |
 | Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | 🧪 Runs Mondays once merged |
 | Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 120 of 133 shows; every track named |
@@ -37,6 +38,15 @@ DNS records as code: dns/records.yaml
 ```
 
 The matcher never invents data: a mix without BPM or key never matches a BPM or key filter, and the page says how many mixes have that data so far. Harmonic matching follows the Camelot wheel (same key, relative major/minor, one step either way).
+
+## Show and artist pages
+
+`show/?s=<slug>` and `artists/?a=<name>` are single pages that read the data files in the browser, so a new show needs no build step.
+
+- `data/tracklists.json` has the tracks in the order played: name, key, tempo, energy.
+- `data/playback.json` has the second each track starts and the id of the show's YouTube copy. Rebuild it with `tools/build_playback.py` whenever the track lists are rebuilt from the recordings. If the two stop lining up, a test fails, and the page falls back to a list that can't be clicked.
+- `js/config.js` has one switch, `TRACK_NAMES`. `"full"` shows the whole list. `"as-played"` reveals each name when the player reaches it, and artist pages then name shows only.
+- YouTube loads only when a visitor picks it.
 
 ## Local development
 

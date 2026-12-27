@@ -114,7 +114,8 @@ function render(mix, show, playback, known) {
     const shown = isRevealed(TRACK_NAMES, i, state.reached);
     const what = shown && title ? [title, credit].filter(Boolean).join(" by ") : `Track ${i + 1}`;
     const data = [tempos[i] && `${Math.round(tempos[i])} BPM`, t.key, t.energy && `energy ${t.energy}`];
-    return `${starts ? `${clock(starts[i])}  ` : ""}${what} (${data.filter(Boolean).join(", ")})`;
+    // Numbers first: if a long name runs out of room, only its end is lost.
+    return [starts && clock(starts[i]), data.filter(Boolean).join(", "), what].filter(Boolean).join("  ");
   }
 
   const changes = tracks.slice(1).map((t, i) => inKey(tracks[i].key, t.key)).filter((v) => v != null);
