@@ -1,7 +1,7 @@
 {
   "artist": "AudioHeavy",
-  "updated": "2026-12-25",
-  "source_note": "Seeded from the public Mixcloud profile on 2026-12-25 (11 of 133 shows). BPM range and Camelot keys for 0105 and kick come from their Rekordbox set playlists (export of 2026-12-25); the other mixes stay null until their final set playlists are identified. Energy is not set yet.",
+  "updated": "2026-12-26",
+  "source_note": "Seeded from the public Mixcloud profile on 2026-12-25 and updated by the weekly sync. BPM, Camelot keys and energy are summed up from data/tracklists.json; a mix without them there stays empty.",
   "mixes": [
     {
       "slug": "ventana",
@@ -18,10 +18,17 @@
         "tech house",
         "eurohouse"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
+      "bpm_min": 120,
+      "bpm_max": 130,
+      "camelot_keys": [
+        "1A",
+        "2A",
+        "4A",
+        "5A",
+        "10A",
+        "12B"
+      ],
+      "energy": 6,
       "featured": true
     },
     {
@@ -39,10 +46,17 @@
         "eurohouse",
         "deep tech house"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
+      "bpm_min": 122,
+      "bpm_max": 128,
+      "camelot_keys": [
+        "3B",
+        "4A",
+        "4B",
+        "5A",
+        "6A",
+        "11A"
+      ],
+      "energy": 6,
       "featured": false
     },
     {
@@ -60,10 +74,18 @@
         "tech house",
         "house"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
+      "bpm_min": 106,
+      "bpm_max": 128,
+      "camelot_keys": [
+        "3B",
+        "6A",
+        "7B",
+        "8A",
+        "9A",
+        "10A",
+        "12A"
+      ],
+      "energy": 7,
       "featured": false
     },
     {
@@ -81,10 +103,21 @@
         "hip house",
         "deep tech house"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
+      "bpm_min": 122,
+      "bpm_max": 128,
+      "camelot_keys": [
+        "2A",
+        "3A",
+        "4A",
+        "6A",
+        "7A",
+        "8A",
+        "8B",
+        "9A",
+        "11A",
+        "12A"
+      ],
+      "energy": 6,
       "featured": false
     },
     {
@@ -102,10 +135,20 @@
         "deep house",
         "hip house"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
+      "bpm_min": 120,
+      "bpm_max": 136,
+      "camelot_keys": [
+        "1A",
+        "1B",
+        "5A",
+        "6A",
+        "8A",
+        "8B",
+        "11B",
+        "12A",
+        "12B"
+      ],
+      "energy": 6,
       "featured": false
     },
     {
@@ -123,10 +166,20 @@
         "melodic house",
         "future house"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
+      "bpm_min": 120,
+      "bpm_max": 130,
+      "camelot_keys": [
+        "2A",
+        "4A",
+        "5A",
+        "7B",
+        "9A",
+        "10A",
+        "11A",
+        "12A",
+        "12B"
+      ],
+      "energy": 6,
       "featured": false
     },
     {
@@ -147,17 +200,15 @@
       "bpm_min": 116,
       "bpm_max": 130,
       "camelot_keys": [
-        "12A",
-        "10A",
         "4A",
+        "7A",
+        "9A",
+        "10A",
         "10B",
         "11A",
-        "5A",
-        "5B",
-        "7A",
-        "9A"
+        "12A"
       ],
-      "energy": null,
+      "energy": 6,
       "featured": false
     },
     {
@@ -175,10 +226,17 @@
         "latin house",
         "multi-genre"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
+      "bpm_min": 124,
+      "bpm_max": 130,
+      "camelot_keys": [
+        "4A",
+        "5A",
+        "6A",
+        "6B",
+        "7A",
+        "10B"
+      ],
+      "energy": 6,
       "featured": false
     },
     {
@@ -196,10 +254,20 @@
         "deep tech house",
         "house"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
+      "bpm_min": 104,
+      "bpm_max": 130,
+      "camelot_keys": [
+        "1A",
+        "1B",
+        "2A",
+        "2B",
+        "4B",
+        "9A",
+        "10A",
+        "11A",
+        "12A"
+      ],
+      "energy": 6,
       "featured": false
     },
     {
@@ -238,23 +306,20 @@
         "melodic house",
         "deep house"
       ],
-      "bpm_min": 122,
+      "bpm_min": 121,
       "bpm_max": 130,
       "camelot_keys": [
-        "8B",
-        "7A",
-        "10A",
-        "11A",
-        "9A",
-        "8A",
-        "6A",
-        "6B",
+        "4A",
         "5A",
-        "4B",
-        "3B",
-        "2A"
+        "6A",
+        "7A",
+        "8A",
+        "8B",
+        "9A",
+        "10A",
+        "11A"
       ],
-      "energy": null,
+      "energy": 6,
       "featured": false
     }
   ]

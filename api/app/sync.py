@@ -3,6 +3,8 @@
 Reads the public Mixcloud API (no token), then:
   - adds shows that data/mixes.json does not have yet, and fills in a missing
     publish date or length on the ones it does. It never overwrites a value.
+  - reads a track list out of a new show's description into data/tracklists.json,
+    and fills missing BPM, keys and energy from that file.
   - appends one row per show, and one profile row, to data/metrics.csv.
 
 Run from api/:  uv run python -m app.sync [--dry-run]
@@ -20,15 +22,18 @@ import sys
 import time
 from datetime import UTC, date, datetime
 from pathlib import Path
+from statistics import median
 from urllib.parse import urlsplit
 
 import httpx
 
 from .mixcloud import API
 from .models import Catalog
+from .tracklists import parse_description
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "data" / "mixes.json"
+TRACKLISTS = ROOT / "data" / "tracklists.json"
 METRICS = ROOT / "data" / "metrics.csv"
 METRIC_FIELDS = ["date", "slug", "plays", "favorites", "reposts", "listeners", "followers"]
 PROFILE_SLUG = "_profile"
@@ -144,6 +149,56 @@ def merge(catalog: dict, shows: list[dict], today: date) -> tuple[dict, list[str
     return catalog, added, filled
 
 
+def add_tracklists(tracklists: dict, client: httpx.Client, shows: list[dict]) -> list[str]:
+    """Read the description of every show that has no track list yet."""
+    added = []
+    for show in shows:
+        slug = slug_of(show)
+        if slug in tracklists["shows"]:
+            continue
+        url = API + show["key"]
+        if not _is_api_url(url):
+            raise SyncError("show key leaves the Mixcloud API")
+        if names := parse_description(_get(client, url).get("description") or ""):
+            blank = {"key": None, "bpm": None, "seconds": None, "energy": None}
+            tracks = [{"name": name, **blank} for name in names]
+            tracklists["shows"][slug] = {"order_from": "mixcloud", "tracks": tracks}
+            added.append(slug)
+    return added
+
+
+def summarize(tracks: list[dict]) -> dict:
+    """A show's BPM range, keys and typical energy, if most tracks have them."""
+    known = [t for t in tracks if t["bpm"] and t["key"]]
+    if len(known) < len(tracks) / 2:
+        return {}
+    middle = median(t["bpm"] for t in known)
+    # A 62 BPM track in a 124 BPM set is the same tempo counted by halves.
+    tempos = [
+        min((t["bpm"] * f for f in (0.5, 1, 2)), key=lambda b: abs(b - middle)) for t in known
+    ]
+    keys = sorted({t["key"] for t in known}, key=lambda k: (int(k[:-1]), k[-1]))
+    energies = [t["energy"] for t in known if t["energy"]]
+    return {
+        "bpm_min": round(min(tempos)),
+        "bpm_max": round(max(tempos)),
+        "camelot_keys": keys,
+        "energy": round(median(energies)) if energies else None,
+    }
+
+
+def fill_music(catalog: dict, tracklists: dict) -> list[str]:
+    """Fill empty BPM, keys and energy. A value already there stays."""
+    filled = []
+    for mix in catalog["mixes"]:
+        show = tracklists["shows"].get(mix["slug"])
+        values = summarize(show["tracks"]) if show else {}
+        if gaps := {k: v for k, v in values.items() if v and not mix.get(k)}:
+            mix.update(gaps)
+            filled.append(mix["slug"])
+    return filled
+
+
 def metric_rows(profile: dict, shows: list[dict], today: date) -> list[dict]:
     """Missing counts stay blank, never zero: a hidden stat is not a zero."""
     day = today.isoformat()
@@ -175,12 +230,13 @@ def write_metrics(path: Path, rows: list[dict]) -> None:
         writer.writerows(kept + rows)
 
 
-def summary(added: list[str], filled: list[str], shows: list[dict]) -> str:
+def summary(added: list[str], filled: list[str], listed: list[str], shows: list[dict]) -> str:
     counted = [s["play_count"] for s in shows if s.get("play_count") is not None]
     plays = f"{sum(counted):,} plays" if counted else "no public play counts"
     return (
         f"{len(shows)} shows on Mixcloud, {plays}. "
-        f"{len(added)} added to the catalog, {len(filled)} had a gap filled."
+        f"{len(added)} added to the catalog, {len(filled)} had a gap filled, "
+        f"{len(listed)} new track lists."
     )
 
 
@@ -191,21 +247,34 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     today = datetime.now(UTC).date()
     try:
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        tracklists = json.loads(TRACKLISTS.read_text(encoding="utf-8"))
         with httpx.Client(timeout=20.0) as client:
             profile, shows = fetch_all(client, args.user)
-        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+            listed = add_tracklists(tracklists, client, shows)
         catalog, added, filled = merge(catalog, shows, today)
+        filled = sorted({*filled, *fill_music(catalog, tracklists)} - {*added})
+        Catalog.model_validate(catalog)
     except (SyncError, httpx.HTTPError, KeyError, ValueError) as exc:
         print(f"Sync stopped, nothing written: {exc}", file=sys.stderr)
         return 1
     if not args.dry_run:
         if added or filled:
+            catalog["updated"] = today.isoformat()
             text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
             CATALOG.write_text(text, encoding="utf-8")
+        if listed:
+            tracklists["updated"] = today.isoformat()
+            text = json.dumps(tracklists, indent=1, ensure_ascii=False) + "\n"
+            TRACKLISTS.write_text(text, encoding="utf-8")
         write_metrics(METRICS, metric_rows(profile, shows, today))
-    print(summary(added, filled, shows))
+    print(summary(added, filled, listed, shows))
     if args.dry_run:
-        for label, slugs in (("Would add", added), ("Would fill a gap in", filled)):
+        for label, slugs in (
+            ("Would add", added),
+            ("Would fill a gap in", filled),
+            ("Would add a track list to", listed),
+        ):
             print(f"{label}: {', '.join(slugs) or 'nothing'}")
     return 0
 
