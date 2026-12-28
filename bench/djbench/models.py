@@ -29,6 +29,18 @@ Order all {count} tracks the way a skilled DJ would play them, opener first. \
 Reply with only a JSON array of the track ids, each used exactly once."""
 
 
+# One turn in ChatML, with the model's thinking already closed and empty. The
+# template of a ChatML model writes the same when its thinking is off.
+ANSWER_NOW = """<|im_start|>user
+{content}<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+"""
+
+
 class ModelError(RuntimeError):
     """The endpoint failed. This is not the model's answer being wrong."""
 
@@ -150,14 +162,23 @@ def thinking_level(base_url: str, model: str, wanted: Sequence[str]) -> str | No
 def chat(
     base_url: str, model: str, content: str, settings: dict | None = None, timeout: float = 600
 ) -> Reply:
-    """One answer. `settings` holds thinking, max_tokens and sampling options."""
+    """One answer. `settings` holds thinking, max_tokens and sampling options.
+
+    `skip_thinking` is for a ChatML model whose thinking LM Studio can't switch
+    off: it sends the whole prompt as plain text, past the point of thinking.
+    """
     options = {"temperature": 0, "max_tokens": MAX_TOKENS} | (settings or {})
     thinking, max_tokens = options.pop("thinking", None), options.pop("max_tokens")
+    skip = options.pop("skip_thinking", False)
     body: dict = {"model": model, **options}
     if thinking:
         url = lm_studio(base_url, "chat")
         body |= {"input": content, "reasoning": thinking, "store": False}
         body["max_output_tokens"] = max_tokens
+    elif skip:
+        url = base_url.rstrip("/") + "/completions"
+        body |= {"prompt": ANSWER_NOW.format(content=content), "max_tokens": max_tokens}
+        body["stop"] = ["<|im_end|>", "<|endoftext|>"]
     else:
         url = base_url.rstrip("/") + "/chat/completions"
         body |= {"messages": [{"role": "user", "content": content}], "max_tokens": max_tokens}
@@ -175,7 +196,7 @@ def chat(
         tokens = usage.get("completion_tokens")
         thought = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
         cut_off = choice.get("finish_reason") == "length"
-        text = choice["message"].get("content") or ""
+        text = (choice["text"] if skip else choice["message"].get("content")) or ""
         return Reply(text, seconds, tokens, False, cut_off, thought)
     except (KeyError, IndexError, TypeError) as exc:
         raise ModelError(f"{model} at {url}: unexpected answer, {exc!r}") from exc

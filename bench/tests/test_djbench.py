@@ -260,6 +260,21 @@ def test_chat_speaks_both_apis(monkeypatch, thinking, path, answer):
     assert (reply.text, reply.output_tokens, reply.cut_off) == ("hi", 9, True)
 
 
+def test_thinking_can_be_skipped_in_the_prompt(monkeypatch):
+    seen = {}
+
+    def call(url, body, timeout):
+        seen.update(url=url, **body)
+        return {"choices": [{"text": '["t0"]', "finish_reason": "stop"}]}, 1.0
+
+    monkeypatch.setattr("djbench.models.call", call)
+    reply = chat("http://localhost:1234/v1", "m", "order", {"skip_thinking": True, "top_k": 9})
+    assert seen["url"].endswith("/v1/completions") and seen["top_k"] == 9
+    assert seen["prompt"].startswith("<|im_start|>user\norder<|im_end|>")
+    assert seen["prompt"].endswith("<think>\n\n</think>\n\n") and "skip_thinking" not in seen
+    assert (reply.text, reply.cut_off) == ('["t0"]', False)
+
+
 def test_an_endless_answer_is_not_asked_twice():
     sets, lines = {"one": make("8A", "9A", "10A", "11A")}, []
     row = run_model("m", sets, lambda _: Reply("", 9.0, 8192, cut_off=True), log=lines.append)
@@ -307,7 +322,7 @@ def test_contestants_run_the_newest_sets(tmp_path, monkeypatch):
 def test_the_listed_contestants_are_valid():
     listed = tomllib.loads((Path(__file__).parents[1] / "contestants.toml").read_text())
     known = {"model", "thinking", "temperature", "top_p", "top_k", "min_p", "repeat_penalty"}
-    known |= {"label", "app", "context", "max_tokens"}
+    known |= {"skip_thinking", "label", "app", "context", "max_tokens"}
     assert all(c["model"] and set(c) <= known for c in listed.values())
 
 
