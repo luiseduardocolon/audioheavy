@@ -30,7 +30,7 @@ top_k = 20
 
 # The same model, allowed to think a little: does it help?
 [qwen4-thinks]
-label = "Qwen 4 35B, thinking a little"
+label = "Qwen 4 35B with some thinking"
 model = "qwen/qwen4-35b-a3b"
 thinking = ["low"]
 temperature = 1.0

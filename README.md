@@ -13,7 +13,7 @@ Live site: [audioheavy.com](https://audioheavy.com)
 | Mix catalog `data/mixes.json` + JSON Schema | ✅ 133 shows, 115 with BPM and keys from Rekordbox |
 | Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | ✅ Runs on Mondays |
 | Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 120 of 133 shows; every track named |
-| [DJ benchmark](bench/README.md): can a model on a laptop rebuild a set? | ✅ Two models scored, more running; results on `benchmark/` |
+| [DJ benchmark](bench/README.md): can a model on a laptop rebuild a set? | ✅ Four contestants from three makers scored; results on `benchmark/` |
 | CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
 | FastAPI + uv API (`api/`) | ✅ Live on Railway |
 | Cloudflare DNS (DNS only) + Web Analytics (JS snippet) | ✅ Live; audioheavy.org redirects here. See [docs/cloudflare-dns-checklist.md](docs/cloudflare-dns-checklist.md) |
