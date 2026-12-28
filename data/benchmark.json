@@ -45,6 +45,23 @@
      }
     },
     {
+     "name": "qwen4-thinks",
+     "kind": "model",
+     "order": 0.5818,
+     "transitions": 0.1572,
+     "surprises": 0.0974,
+     "label": "Qwen 4 35B with some thinking",
+     "invalid": 5,
+     "seconds_per_set": 29.3,
+     "against_key_sort": {
+      "difference": -0.0199,
+      "interval_95": [
+       -0.049,
+       0.0087
+      ]
+     }
+    },
+    {
      "name": "mistral5",
      "kind": "model",
      "order": 0.5467,
@@ -58,6 +75,23 @@
       "interval_95": [
        -0.0957,
        -0.036
+      ]
+     }
+    },
+    {
+     "name": "minicpm",
+     "kind": "model",
+     "order": 0.5671,
+     "transitions": 0.1529,
+     "surprises": 0.0816,
+     "label": "MiniCPM-V 4.7 35B thinking out loud",
+     "invalid": 3,
+     "seconds_per_set": 90.0,
+     "against_key_sort": {
+      "difference": -0.0242,
+      "interval_95": [
+       -0.0559,
+       0.0078
       ]
      }
     },
@@ -155,6 +189,23 @@
       "interval_95": [
        -0.2197,
        -0.0936
+      ]
+     }
+    },
+    {
+     "name": "minicpm",
+     "kind": "model",
+     "order": 0.6139,
+     "transitions": 0.178,
+     "surprises": 0.1251,
+     "label": "MiniCPM-V 4.7 35B thinking out loud",
+     "invalid": 0,
+     "seconds_per_set": 89.5,
+     "against_key_sort": {
+      "difference": -0.0834,
+      "interval_95": [
+       -0.1644,
+       -0.0114
       ]
      }
     },

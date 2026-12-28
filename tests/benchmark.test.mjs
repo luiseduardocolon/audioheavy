@@ -17,7 +17,7 @@ test("the verdict goes by the run with more sets", () => {
   const small = run(20, model("a", 0.01, 0.2));
   assert.match(verdict([small]), /a \(20 sets\) did better/);
   assert.match(verdict([small, run(88, model("a", -0.2, -0.1))]), /no model has done as well/);
-  assert.match(verdict([small, run(88, model("a", -0.1, 0.1))]), /a \(88 sets\) did about as well/);
+  assert.match(verdict([small, run(88, model("a", -0.1, 0.1))]), /The closest: a \(88 sets\)/);
 });
 
 test("every published run has the rules to compare with, and complete scores", () => {
