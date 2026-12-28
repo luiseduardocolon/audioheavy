@@ -11,11 +11,12 @@ from pathlib import Path
 from statistics import fmean
 
 from .baselines import BASELINES, shuffle
-from .models import Reply, order, prompt
+from .models import ModelError, Reply, order, problem, prompt
 from .music import Track
 from .score import Score, score
 
 SHUFFLES = 200
+RUNAWAYS = 2  # first answers that hit the limit before a model is given up on
 MIN_TRACKS = 8
 MIN_KNOWN = 0.9  # share of tracks with both a key and a tempo
 
@@ -88,6 +89,22 @@ def entry(name: str, kind: str, scores: dict[str, Score], **extra) -> dict:
     }
 
 
+def against(row: dict, baseline: dict, draws: int = 10000) -> dict:
+    """How much better this row does on transitions, set by set, with a 95% interval.
+
+    Comparing the same sets cancels out how hard each one is, so this says more
+    than two separate averages do.
+    """
+    theirs = baseline["per_set"]
+    gaps = [v["transitions"] - theirs[k]["transitions"] for k, v in row["per_set"].items()]
+    rng = random.Random(0)
+    means = sorted(fmean(rng.choices(gaps, k=len(gaps))) for _ in range(draws))
+    return {
+        "difference": fmean(gaps),
+        "interval_95": [means[int(draws * 0.025)], means[int(draws * 0.975)]],
+    }
+
+
 def run_baselines(sets: dict[str, list[Track]]) -> list[dict]:
     rows = [entry("shuffle", "baseline", {k: chance(v) for k, v in sets.items()})]
     for name, orderer in BASELINES.items():
@@ -99,33 +116,56 @@ def run_baselines(sets: dict[str, list[Track]]) -> list[dict]:
 class Answers:
     """Answers kept on disk as they come, so a stopped run picks up where it was.
 
-    An answer counts only for the same model, address and question, so a change
-    to a set or to the prompt asks again.
+    An answer counts only for the same model, address, settings and question, so
+    a change to a set or to the prompt asks again. `fresh` asks again too, but
+    only what this run needs: other models keep their answers.
     """
 
-    def __init__(self, path: Path | None = None) -> None:
+    def __init__(self, path: Path | None = None, fresh: bool = False) -> None:
         self.path = path
+        self.fresh = fresh
+        self.asked: set[str] = set()
         self.kept: dict[str, dict] = {}
         if path and path.exists():
             self.kept = json.loads(path.read_text(encoding="utf-8"))
 
+    def key(self, source: str, tracks: Sequence[Track]) -> str:
+        return hashlib.sha256(f"{source}\n{prompt(tracks)}".encode()).hexdigest()
+
+    def save(self) -> None:
+        if self.path:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            partial = self.path.with_suffix(".tmp")
+            partial.write_text(json.dumps(self.kept), encoding="utf-8")
+            partial.replace(self.path)
+
+    def forget(self, source: str, tracks: Sequence[Track]) -> None:
+        self.kept.pop(self.key(source, tracks), None)
+        self.save()
+
     def get(
         self, source: str, tracks: Sequence[Track], ask: Callable[[str], Reply]
-    ) -> tuple[list[str] | None, list[Reply]]:
-        key = hashlib.sha256(f"{source}\n{prompt(tracks)}".encode()).hexdigest()
-        if key not in self.kept:
+    ) -> tuple[list[str] | None, list[Reply], str | None]:
+        """The order, the replies, and what was wrong if there is no valid order."""
+        key = self.key(source, tracks)
+        if key not in self.kept or (self.fresh and key not in self.asked):
             proposal, replies = order(tracks, ask)
             self.kept[key] = {
                 "order": proposal,
-                "replies": [[r.seconds, r.output_tokens, r.timed_out, r.cut_off] for r in replies],
+                "replies": [
+                    [r.seconds, r.output_tokens, r.timed_out, r.cut_off, r.thinking_tokens]
+                    for r in replies
+                ],
             }
-            if self.path:
-                self.path.parent.mkdir(parents=True, exist_ok=True)
-                partial = self.path.with_suffix(".tmp")
-                partial.write_text(json.dumps(self.kept), encoding="utf-8")
-                partial.replace(self.path)
+            if proposal is None:
+                # The prompt has no names in it, so neither does the answer.
+                self.kept[key]["problem"] = problem(replies[-1].text, tracks)
+                self.kept[key]["last_words"] = replies[-1].text[-500:]
+            self.asked.add(key)
+            self.save()
         found = self.kept[key]
-        return found["order"], [Reply("", *numbers) for numbers in found["replies"]]
+        replies = [Reply("", *numbers) for numbers in found["replies"]]
+        return found["order"], replies, found.get("problem")
 
 
 def run_model(
@@ -138,30 +178,41 @@ def run_model(
 ) -> dict:
     """An invalid answer scores what a shuffle would, and is counted."""
     answers = answers or Answers()
-    scores, replies, invalid = {}, [], []
+    scores, replies, invalid, runaways = {}, [], {}, []
     for number, (set_id, played) in enumerate(sets.items(), start=1):
-        proposal, new = answers.get(f"{source} {name}", hand_out(played), ask)
+        key = f"{source} {name}"
+        proposal, new, fault = answers.get(key, hand_out(played), ask)
         replies += new
-        if proposal is None:
-            invalid.append(set_id)
         scores[set_id] = chance(played) if proposal is None else score(played, proposal)
-        kept = scores[set_id].transitions
-        found = f"{kept:.0%} of transitions"
+        found = f"{scores[set_id].transitions:.0%} of transitions"
         if proposal is None:
-            found = "no valid order"
             if new[-1].timed_out or new[-1].cut_off:
-                found = "no answer in time" if new[-1].timed_out else "answer never ended"
+                fault = "no answer in time" if new[-1].timed_out else "answer never ended"
+            invalid[set_id] = fault or "not a valid order"
+            found = f"no valid order, {invalid[set_id]}"
         took = sum(r.seconds for r in new)
         log(f"  {number}/{len(sets)} {set_id}: {found}, {took:.0f} s")
+        if new[-1].cut_off and len(runaways) == number - 1:
+            runaways.append(played)
+        if len(runaways) == RUNAWAYS:
+            for tracks in runaways:
+                answers.forget(key, hand_out(tracks))
+            raise ModelError(
+                f"{name} never finished its first {RUNAWAYS} answers, so it is probably still "
+                "thinking. In LM Studio, tick the model's Reasoning Budget and set it to 0"
+            )
     seconds = sum(r.seconds for r in replies)
     counted = [r for r in replies if r.output_tokens is not None]
     spent = sum(r.seconds for r in counted)
     speed = sum(r.output_tokens for r in counted) / spent if spent else None
+    thought = [r.thinking_tokens for r in replies if r.thinking_tokens is not None]
     return entry(
         name,
         "model",
         scores,
         invalid=invalid,
+        requests=len(replies),
+        thinking_tokens=round(fmean(thought)) if thought else None,
         seconds=round(seconds, 1),
         output_tokens_per_second=round(speed, 1) if speed else None,
     )

@@ -1,0 +1,96 @@
+{
+ "runs": [
+  {
+   "date": "2026-12-26",
+   "hardware": null,
+   "sets": 88,
+   "latest": null,
+   "contestants": [
+    {
+     "name": "shuffle",
+     "kind": "baseline",
+     "order": 0.497,
+     "transitions": 0.075,
+     "surprises": 0.0747
+    },
+    {
+     "name": "key-sort",
+     "kind": "baseline",
+     "order": 0.5788,
+     "transitions": 0.1771,
+     "surprises": 0.069
+    },
+    {
+     "name": "curator",
+     "kind": "baseline",
+     "order": 0.5767,
+     "transitions": 0.1762,
+     "surprises": 0.0898
+    },
+    {
+     "name": "gemma4",
+     "kind": "model",
+     "order": 0.56,
+     "transitions": 0.13,
+     "surprises": 0.07,
+     "label": "Gemma 4 12B",
+     "invalid": 3,
+     "seconds_per_set": null,
+     "against_key_sort": {
+      "difference": -0.045,
+      "interval_95": [
+       -0.072,
+       -0.018
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-27",
+   "hardware": null,
+   "sets": 20,
+   "latest": 20,
+   "contestants": [
+    {
+     "name": "shuffle",
+     "kind": "baseline",
+     "order": 0.4963,
+     "transitions": 0.076,
+     "surprises": 0.0784
+    },
+    {
+     "name": "key-sort",
+     "kind": "baseline",
+     "order": 0.625,
+     "transitions": 0.2614,
+     "surprises": 0.1493
+    },
+    {
+     "name": "curator",
+     "kind": "baseline",
+     "order": 0.6289,
+     "transitions": 0.2599,
+     "surprises": 0.169
+    },
+    {
+     "name": "mistral5",
+     "kind": "model",
+     "order": 0.558,
+     "transitions": 0.144,
+     "surprises": 0.084,
+     "label": "Mistral 5 Nano 95B, 2-bit",
+     "invalid": 4,
+     "seconds_per_set": 3.3,
+     "against_key_sort": {
+      "difference": -0.118,
+      "interval_95": [
+       -0.188,
+       -0.05
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -39,6 +40,7 @@ class Reply:
     output_tokens: int | None
     timed_out: bool = False
     cut_off: bool = False
+    thinking_tokens: int | None = None
 
 
 def prompt(tracks: Sequence[Track]) -> str:
@@ -64,6 +66,44 @@ def parse(text: str, tracks: Sequence[Track]) -> list[str] | None:
         if value[0] == tracks[0].id:
             found = value
     return found
+
+
+def problem(text: str, tracks: Sequence[Track]) -> str:
+    """Why an answer isn't a valid order, going by its last list of ids."""
+    decoder, given = json.JSONDecoder(), None
+    for start in (i for i, char in enumerate(text) if char == "["):
+        try:
+            value, _ = decoder.raw_decode(text[start:])
+        except ValueError:
+            continue
+        if value and all(isinstance(v, str) for v in value):
+            given = value
+    if given is None:
+        return "no list of tracks"
+    wanted = {t.id for t in tracks}
+    faults = [
+        (len(wanted - set(given)), "missing"),
+        (len(given) - len(set(given)), "repeated"),
+        (len(set(given) - wanted), "made up"),
+    ]
+    found = [f"{count} {fault}" for count, fault in faults if count]
+    return ", ".join(found) or "wrong opener"
+
+
+def load_alone(model: str, context: int) -> None:
+    """Unload every model in LM Studio, then load this one with a single slot.
+
+    The app's defaults can give a model a huge context and four slots, which
+    made one of them about 30 times slower.
+    """
+    command = ["lms", "load", model, "--context-length", str(context), "--parallel", "1", "--yes"]
+    try:
+        subprocess.run(["lms", "unload", "--all"], capture_output=True, check=False)
+        done = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        raise ModelError(f"can't run LM Studio's lms command: {exc}") from exc
+    if done.returncode:
+        raise ModelError(f"{model} didn't load. {(done.stderr or done.stdout).strip()[-300:]}")
 
 
 def call(url: str, body: dict | None = None, timeout: float = 600) -> tuple[dict | None, float]:
@@ -128,11 +168,15 @@ def chat(
         if thinking:
             said = [item["content"] for item in data["output"] if item["type"] == "message"]
             tokens = data["stats"]["total_output_tokens"]
-            return Reply("\n".join(said), seconds, tokens, cut_off=tokens >= max_tokens)
+            thought = data["stats"].get("reasoning_output_tokens")
+            return Reply("\n".join(said), seconds, tokens, False, tokens >= max_tokens, thought)
         choice = data["choices"][0]
-        tokens = (data.get("usage") or {}).get("completion_tokens")
+        usage = data.get("usage") or {}
+        tokens = usage.get("completion_tokens")
+        thought = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
         cut_off = choice.get("finish_reason") == "length"
-        return Reply(choice["message"].get("content") or "", seconds, tokens, cut_off=cut_off)
+        text = choice["message"].get("content") or ""
+        return Reply(text, seconds, tokens, False, cut_off, thought)
     except (KeyError, IndexError, TypeError) as exc:
         raise ModelError(f"{model} at {url}: unexpected answer, {exc!r}") from exc
 

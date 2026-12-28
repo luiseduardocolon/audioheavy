@@ -30,5 +30,7 @@ build/
 
 # DJ benchmark: track names stay private
 bench/private/
-bench/results/answers.json
+bench/results/**/answers.json
+# Notes from agents can hold paths from this computer
+handoff*.md
 *.cue
