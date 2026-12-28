@@ -235,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     now = datetime.now(UTC)
     result = {
-        "date": now.date().isoformat(),
+        "date": now.astimezone().date().isoformat(),
         "hardware": hardware(),
         "sets": len(sets),
         "latest": args.latest,

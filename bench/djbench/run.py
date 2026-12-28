@@ -199,7 +199,8 @@ def run_model(
                 answers.forget(key, hand_out(tracks))
             raise ModelError(
                 f"{name} never finished its first {RUNAWAYS} answers, so it is probably still "
-                "thinking. In LM Studio, tick the model's Reasoning Budget and set it to 0"
+                "thinking. If LM Studio has a Reasoning Budget for it, tick that and set it to 0. "
+                "If not, try skip_thinking = true in contestants.toml"
             )
     seconds = sum(r.seconds for r in replies)
     counted = [r for r in replies if r.output_tokens is not None]

@@ -1,8 +1,8 @@
 {
  "runs": [
   {
-   "date": "2026-12-26",
-   "hardware": null,
+   "date": "2026-12-27",
+   "hardware": "Apple M3 Max, 48 GB",
    "sets": 88,
    "latest": null,
    "contestants": [
@@ -28,19 +28,53 @@
      "surprises": 0.0898
     },
     {
+     "name": "qwen4",
+     "kind": "model",
+     "order": 0.55,
+     "transitions": 0.1091,
+     "surprises": 0.0709,
+     "label": "Qwen 4 35B",
+     "invalid": 5,
+     "seconds_per_set": 0.7,
+     "against_key_sort": {
+      "difference": -0.068,
+      "interval_95": [
+       -0.0983,
+       -0.0382
+      ]
+     }
+    },
+    {
+     "name": "mistral5",
+     "kind": "model",
+     "order": 0.5467,
+     "transitions": 0.1115,
+     "surprises": 0.0629,
+     "label": "Mistral 5 Nano 95B, 2-bit",
+     "invalid": 10,
+     "seconds_per_set": 4.6,
+     "against_key_sort": {
+      "difference": -0.0656,
+      "interval_95": [
+       -0.0957,
+       -0.036
+      ]
+     }
+    },
+    {
      "name": "gemma4",
      "kind": "model",
-     "order": 0.56,
-     "transitions": 0.13,
-     "surprises": 0.07,
+     "order": 0.5578,
+     "transitions": 0.1321,
+     "surprises": 0.0702,
      "label": "Gemma 4 12B",
      "invalid": 3,
-     "seconds_per_set": null,
+     "seconds_per_set": 19.0,
      "against_key_sort": {
       "difference": -0.045,
       "interval_95": [
-       -0.072,
-       -0.018
+       -0.0719,
+       -0.0177
       ]
      }
     }
@@ -48,7 +82,7 @@
   },
   {
    "date": "2026-12-27",
-   "hardware": null,
+   "hardware": "Apple M3 Max, 48 GB",
    "sets": 20,
    "latest": 20,
    "contestants": [
@@ -74,19 +108,70 @@
      "surprises": 0.169
     },
     {
+     "name": "qwen4",
+     "kind": "model",
+     "order": 0.5334,
+     "transitions": 0.1349,
+     "surprises": 0.0798,
+     "label": "Qwen 4 35B",
+     "invalid": 1,
+     "seconds_per_set": 0.7,
+     "against_key_sort": {
+      "difference": -0.1264,
+      "interval_95": [
+       -0.201,
+       -0.0542
+      ]
+     }
+    },
+    {
+     "name": "qwen4-thinks",
+     "kind": "model",
+     "order": 0.5771,
+     "transitions": 0.2258,
+     "surprises": 0.13,
+     "label": "Qwen 4 35B with some thinking",
+     "invalid": 0,
+     "seconds_per_set": 31.8,
+     "against_key_sort": {
+      "difference": -0.0356,
+      "interval_95": [
+       -0.125,
+       0.0492
+      ]
+     }
+    },
+    {
      "name": "mistral5",
      "kind": "model",
-     "order": 0.558,
-     "transitions": 0.144,
-     "surprises": 0.084,
+     "order": 0.5416,
+     "transitions": 0.1072,
+     "surprises": 0.0414,
      "label": "Mistral 5 Nano 95B, 2-bit",
-     "invalid": 4,
-     "seconds_per_set": 3.3,
+     "invalid": 5,
+     "seconds_per_set": 3.7,
      "against_key_sort": {
-      "difference": -0.118,
+      "difference": -0.1542,
       "interval_95": [
-       -0.188,
-       -0.05
+       -0.2197,
+       -0.0936
+      ]
+     }
+    },
+    {
+     "name": "gemma4",
+     "kind": "model",
+     "order": 0.6233,
+     "transitions": 0.1663,
+     "surprises": 0.0939,
+     "label": "Gemma 4 12B",
+     "invalid": 0,
+     "seconds_per_set": 5.9,
+     "against_key_sort": {
+      "difference": -0.0951,
+      "interval_95": [
+       -0.1603,
+       -0.0268
       ]
      }
     }

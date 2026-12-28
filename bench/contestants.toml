@@ -11,6 +11,10 @@
 # `app` says what to set by hand in LM Studio, for a model whose thinking can't
 # be switched off in a request: tick its Reasoning Budget and set it to 0. It is
 # saved with the results, and changing it asks the questions again.
+#
+# Where the app has no Reasoning Budget either, `skip_thinking = true` writes the
+# prompt itself, with the thinking already closed. Only for models that use the
+# ChatML format, such as Qwen and the ones built on it.
 
 [gemma4]
 label = "Gemma 4 12B"
@@ -26,7 +30,7 @@ top_k = 20
 
 # The same model, allowed to think a little: does it help?
 [qwen4-thinks]
-label = "Qwen 4 35B, thinking a little"
+label = "Qwen 4 35B with some thinking"
 model = "qwen/qwen4-35b-a3b"
 thinking = ["low"]
 temperature = 1.0
@@ -36,7 +40,7 @@ top_k = 20
 [minicpm]
 label = "MiniCPM-V 4.7 35B"
 model = "minicpm-v-4.7-35b-a3b"
-app = "reasoning budget 0"
+skip_thinking = true
 temperature = 0.7
 top_p = 0.95
 top_k = 100

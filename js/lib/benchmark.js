@@ -12,16 +12,17 @@ export function standing(model) {
   return high < 0 ? "behind" : "level";
 }
 
-/** One sentence on all runs. A model in two runs counts by the one with more sets. */
+/** The verdict on all runs. A model in two runs counts by the one with more sets. */
 export function verdict(runs) {
   const models = new Map();
   for (const run of runs.toSorted((a, b) => b.sets - a.sets)) {
-    for (const c of run.contestants) if (c.kind === "model" && !models.has(c.name)) models.set(c.name, c);
+    for (const c of run.contestants) if (c.kind === "model" && !models.has(c.name)) models.set(c.name, { ...c, sets: run.sets });
   }
   const all = [...models.values()];
+  const names = (list) => list.map((m) => `${nameOf(m)} (${m.sets} sets)`).join(" and ");
   const ahead = all.filter((m) => standing(m) === "ahead");
-  if (ahead.length) return `So far, ${ahead.map(nameOf).join(" and ")} did better than always playing the nearest key next.`;
+  if (ahead.length) return `So far, ${names(ahead)} did better than always playing the nearest key next.`;
   const level = all.filter((m) => standing(m) === "level");
-  if (level.length) return `So far, ${level.map(nameOf).join(" and ")} did about as well as always playing the nearest key next. No model has clearly beaten it.`;
+  if (level.length) return `So far, ${names(level)} did about as well as always playing the nearest key next. No model has clearly beaten it.`;
   return "So far, no model has done as well as always playing the nearest key next.";
 }
