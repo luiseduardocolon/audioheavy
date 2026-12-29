@@ -23,6 +23,6 @@ export function verdict(runs) {
   const ahead = all.filter((m) => standing(m) === "ahead");
   if (ahead.length) return `So far, ${names(ahead)} did better than always playing the nearest key next.`;
   const level = all.filter((m) => standing(m) === "level");
-  if (level.length) return `So far, ${names(level)} did about as well as always playing the nearest key next. No model has clearly beaten it.`;
+  if (level.length) return `No model has clearly beaten always playing the nearest key next. The closest: ${names(level)}. That gap is small enough to be luck.`;
   return "So far, no model has done as well as always playing the nearest key next.";
 }
