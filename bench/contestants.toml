@@ -37,8 +37,10 @@ temperature = 1.0
 top_p = 0.95
 top_k = 20
 
+# It skips the thinking block, then reasons in its answer anyway: about 6,000
+# tokens a set. So it counts as a model that thinks.
 [minicpm]
-label = "MiniCPM-V 4.7 35B"
+label = "MiniCPM-V 4.7 35B thinking out loud"
 model = "minicpm-v-4.7-35b-a3b"
 skip_thinking = true
 temperature = 0.7

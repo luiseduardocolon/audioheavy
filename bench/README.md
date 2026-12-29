@@ -54,7 +54,8 @@ whatever else is open in LM Studio.
 Some models have no thinking switch that a request can reach. For those, tick
 Reasoning Budget in the model's settings in LM Studio and set it to 0. Where the
 app doesn't offer one, `skip_thinking = true` in `contestants.toml` does the
-same for models that use the ChatML format. A model
+same for models that use the ChatML format. A model may still reason in its answer,
+as MiniCPM does. A model
 that never finishes its first two answers is left out, with a reminder of this,
 and the others still run.
 
