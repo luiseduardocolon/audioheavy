@@ -104,7 +104,7 @@ function render(mix, show, playback, known, covers) {
 
   function nameCells(track, i) {
     if (!isRevealed(TRACK_NAMES, i, state.reached)) {
-      return [el("span", { class: "track__title track__title--hidden" }, "Shown when it plays")];
+      return [el("span", { class: "track__title track__title--hidden" }, starts ? "Shown when it plays" : `Track ${i + 1}`)];
     }
     const { title, credit } = splitName(track.name);
     const artists = artistsOf(credit, known).flatMap((a) => [
@@ -187,11 +187,16 @@ function render(mix, show, playback, known, covers) {
     $("cover").hidden = false;
   }
   $("tracks").replaceChildren(...rows.map((r) => r.row));
-  $("tracks-note").textContent = !tracks.length
-    ? "This show doesn't have a track list yet."
-    : starts
-      ? "Pick a track to play the show from there."
-      : "In the order played. This show has no start times, so the list can't jump the player.";
+  const hidden = TRACK_NAMES !== "full";
+  const full = el("a", { href: mix.mixcloud_url, target: "_blank", rel: "noopener noreferrer" }, "Mixcloud");
+  $("tracks-note").replaceChildren(...(!tracks.length
+    ? ["This show doesn't have a track list yet."]
+    : [
+      starts
+        ? `Pick a track to play the show from there.${hidden ? " Names appear as the show plays." : ""}`
+        : "In the order played. This show has no start times, so the list can't follow the player.",
+      ...(hidden ? [" ", full, " shows subscribers the full list, where one is added."] : []),
+    ]));
 
   if (playback?.youtube) {
     $("switch").hidden = false;

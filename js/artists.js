@@ -1,5 +1,4 @@
 /** Artist pages: artists/ lists them, artists/?a=<slug> shows one. */
-import { TRACK_NAMES } from "./config.js";
 import { $, el, load } from "./lib/dom.js";
 import { artistIndex, clock, listed, slugify, splitName, startsFor } from "./lib/tracks.js";
 
@@ -52,7 +51,7 @@ function one(artist, mixes, lists, playback) {
         el("span", { class: "shows__year" }, year(mix)),
         el("div", {},
           el("h2", { class: "shows__title" }, el("a", { href: link }, mix.title)),
-          TRACK_NAMES === "full" ? el("ul", { class: "shows__tracks" }, ...tracks) : null,
+          el("ul", { class: "shows__tracks" }, ...tracks),
         ),
       );
     }),

@@ -45,7 +45,7 @@ The matcher never invents data: a mix without BPM or key never matches a BPM or 
 
 - `data/tracklists.json` has the tracks in the order played: name, key, tempo, energy.
 - `data/playback.json` has the second each track starts and the id of the show's YouTube copy. Rebuild it with `tools/build_playback.py` whenever the track lists are rebuilt from the recordings. If the two stop lining up, a test fails, and the page falls back to a list that can't be clicked.
-- `js/config.js` has one switch, `TRACK_NAMES`. `"full"` shows the whole list. `"as-played"` reveals each name when the player reaches it, and artist pages then name shows only.
+- `js/config.js` has one switch, `TRACK_NAMES`. `"as-played"` reveals each name when the player reaches it. `"full"` shows the whole list, which Mixcloud doesn't allow next to its player. Artist pages have no player, so they always name the tracks.
 - `BANNER` in `js/config.js` lists the shows whose covers take turns on the home page.
 - `assets/covers/` holds two sizes of every cover, copied from Mixcloud by `uv run tools/covers.py`. The weekly sync runs it, so a new show arrives with its cover. `data/covers.json` has the point each close-up moves toward. Points set by hand there stay.
 - YouTube loads only when a visitor picks it.
@@ -78,7 +78,7 @@ One setting has to be on for it to open pull requests: *Settings → Actions →
 
 ### Track lists
 
-`data/tracklists.json` is built by `bench/` from Rekordbox recordings, and from the lists written in Mixcloud descriptions for shows whose recording has none. The weekly sync adds names for new shows. Published shows only; names are the ones typed on Mixcloud, or the files' tags tidied to the same style.
+`data/tracklists.json` is built by `bench/` from Rekordbox recordings, and from the lists written in Mixcloud descriptions for shows whose recording has none. The weekly sync no longer copies lists from Mixcloud: a new show gets its list from its own recording. Published shows only; names are the ones typed on Mixcloud, or the files' tags tidied to the same style.
 
 ## Brand
 

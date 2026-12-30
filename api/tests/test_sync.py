@@ -127,7 +127,6 @@ def test_dry_run_lists_changes_and_writes_nothing(tmp_path, monkeypatch, capsys)
     path = tmp_path / "mixes.json"
     path.write_text(json.dumps(catalog("ventana")))
     monkeypatch.setattr(sync, "fetch_all", lambda *_: ({}, [show("ventana"), show("nueva")]))
-    monkeypatch.setattr(sync, "add_tracklists", lambda *_: ["nueva"])
     monkeypatch.setattr(sync, "CATALOG", path)
     monkeypatch.setattr(sync, "METRICS", tmp_path / "metrics.csv")
     before = path.read_text()
@@ -138,25 +137,6 @@ def test_dry_run_lists_changes_and_writes_nothing(tmp_path, monkeypatch, capsys)
 
 def track(bpm, key="8A", energy=6):
     return {"name": None, "key": key, "bpm": bpm, "seconds": 300, "energy": energy}
-
-
-def test_add_tracklists_reads_only_shows_without_one():
-    asked = []
-
-    def handler(request):
-        asked.append(request.url.path)
-        text = "\n".join(f"{n} Song {n} - Artist" for n in range(1, 8))
-        return httpx.Response(
-            200, json={"description": text if "new" in request.url.path else "Hi"}
-        )
-
-    shows = [show(s, key=f"/u/{s}/") for s in ("old", "new", "blurb")]
-    lists = {"shows": {"old": {"order_from": "recording", "tracks": []}}}
-    assert sync.add_tracklists(lists, client(handler), shows) == ["new"]
-    assert asked == ["/u/new/", "/u/blurb/"]
-    first = lists["shows"]["new"]["tracks"][0]
-    assert first["name"] == "Song 1 - Artist" and first["bpm"] is None
-    assert "blurb" not in lists["shows"]
 
 
 def test_fill_music_folds_half_time_and_keeps_what_is_there():

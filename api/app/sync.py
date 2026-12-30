@@ -3,8 +3,8 @@
 Reads the public Mixcloud API (no token), then:
   - adds shows that data/mixes.json does not have yet, and fills in a missing
     publish date or length on the ones it does. It never overwrites a value.
-  - reads a track list out of a new show's description into data/tracklists.json,
-    and fills missing BPM, keys and energy from that file.
+  - fills missing BPM, keys and energy from data/tracklists.json, which holds our
+    own recordings. It never copies a track list from Mixcloud.
   - appends one row per show, and one profile row, to data/metrics.csv.
 
 Run from api/:  uv run python -m app.sync [--dry-run]
@@ -29,7 +29,6 @@ import httpx
 
 from .mixcloud import API
 from .models import Catalog
-from .tracklists import parse_description
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "data" / "mixes.json"
@@ -149,24 +148,6 @@ def merge(catalog: dict, shows: list[dict], today: date) -> tuple[dict, list[str
     return catalog, added, filled
 
 
-def add_tracklists(tracklists: dict, client: httpx.Client, shows: list[dict]) -> list[str]:
-    """Read the description of every show that has no track list yet."""
-    added = []
-    for show in shows:
-        slug = slug_of(show)
-        if slug in tracklists["shows"]:
-            continue
-        url = API + show["key"]
-        if not _is_api_url(url):
-            raise SyncError("show key leaves the Mixcloud API")
-        if names := parse_description(_get(client, url).get("description") or ""):
-            blank = {"key": None, "bpm": None, "seconds": None, "energy": None}
-            tracks = [{"name": name, **blank} for name in names]
-            tracklists["shows"][slug] = {"order_from": "mixcloud", "tracks": tracks}
-            added.append(slug)
-    return added
-
-
 def summarize(tracks: list[dict]) -> dict:
     """A show's BPM range, keys and typical energy, if most tracks have them."""
     known = [t for t in tracks if t["bpm"] and t["key"]]
@@ -230,13 +211,12 @@ def write_metrics(path: Path, rows: list[dict]) -> None:
         writer.writerows(kept + rows)
 
 
-def summary(added: list[str], filled: list[str], listed: list[str], shows: list[dict]) -> str:
+def summary(added: list[str], filled: list[str], shows: list[dict]) -> str:
     counted = [s["play_count"] for s in shows if s.get("play_count") is not None]
     plays = f"{sum(counted):,} plays" if counted else "no public play counts"
     return (
         f"{len(shows)} shows on Mixcloud, {plays}. "
-        f"{len(added)} added to the catalog, {len(filled)} had a gap filled, "
-        f"{len(listed)} new track lists."
+        f"{len(added)} added to the catalog, {len(filled)} had a gap filled."
     )
 
 
@@ -251,7 +231,6 @@ def main(argv: list[str] | None = None) -> int:
         tracklists = json.loads(TRACKLISTS.read_text(encoding="utf-8"))
         with httpx.Client(timeout=20.0) as client:
             profile, shows = fetch_all(client, args.user)
-            listed = add_tracklists(tracklists, client, shows)
         catalog, added, filled = merge(catalog, shows, today)
         filled = sorted({*filled, *fill_music(catalog, tracklists)} - {*added})
         Catalog.model_validate(catalog)
@@ -263,17 +242,12 @@ def main(argv: list[str] | None = None) -> int:
             catalog["updated"] = today.isoformat()
             text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
             CATALOG.write_text(text, encoding="utf-8")
-        if listed:
-            tracklists["updated"] = today.isoformat()
-            text = json.dumps(tracklists, indent=1, ensure_ascii=False) + "\n"
-            TRACKLISTS.write_text(text, encoding="utf-8")
         write_metrics(METRICS, metric_rows(profile, shows, today))
-    print(summary(added, filled, listed, shows))
+    print(summary(added, filled, shows))
     if args.dry_run:
         for label, slugs in (
             ("Would add", added),
             ("Would fill a gap in", filled),
-            ("Would add a track list to", listed),
         ):
             print(f"{label}: {', '.join(slugs) or 'nothing'}")
     return 0

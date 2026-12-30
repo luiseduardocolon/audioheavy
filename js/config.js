@@ -1,10 +1,11 @@
 /**
  * How show pages reveal track names.
+ *   "as-played" each name appears once the player reaches that track
  *   "full"      the whole track list, up front
- *   "as-played" each name appears once the player reaches that track;
- *               artist pages then name the shows, not the tracks
+ * Mixcloud doesn't allow a full list next to its player, so keep "as-played"
+ * on any page that embeds it. Artist pages have no player and always show names.
  */
-export const TRACK_NAMES = "full";
+export const TRACK_NAMES = "as-played";
 
 /** Shows whose covers take turns in the banner on the home page, in this order. */
 export const BANNER = [
