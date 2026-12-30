@@ -179,14 +179,14 @@
   font-size: 0.85rem;
 }
 
+.show__embed--video {
+  margin-top: 0.75rem;
+}
+
 .show__embed iframe {
   display: block;
   width: 100%;
   border: 0;
-}
-
-.show__mixcloud {
-  height: 120px;
 }
 
 .show__youtube {
@@ -202,40 +202,18 @@
   display: none;
 }
 
-.switch {
-  display: inline-flex;
-  margin-bottom: 0.75rem;
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
-  overflow: hidden;
+.show__listen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
-.switch[hidden] {
+.show__listen .button {
+  text-decoration: none;
+}
+
+.show__listen [hidden] {
   display: none;
-}
-
-.switch__option {
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 0.45rem 1rem;
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.switch__option:hover {
-  background: var(--accent-tint);
-}
-
-.switch__option:focus-visible {
-  outline-offset: -3px;
-}
-
-.switch__option[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--bg-primary);
-  font-weight: 600;
 }
 
 .button--play {
@@ -414,11 +392,6 @@ button.track__time {
   overflow-wrap: anywhere;
 }
 
-.track__title--hidden {
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-
 .track__artist {
   display: block;
   font-size: 0.88rem;
@@ -541,7 +514,7 @@ button.track__time {
     margin-top: 1.25rem;
   }
 
-  /* Its cover scrolls away, and its player stays in view. */
+  /* The cover scrolls away, and a playing video stays in view. */
   .show__side {
     display: contents;
   }
@@ -550,17 +523,13 @@ button.track__time {
     margin-bottom: -0.75rem;
   }
 
-  .page .show__player {
+  .page .show__player:has(.show__embed--video) {
     position: sticky;
     top: 0;
     z-index: 5;
     margin-inline: calc(-1 * clamp(1rem, 4vw, 2rem));
     padding: 0.6rem clamp(1rem, 4vw, 2rem);
     background: var(--bg-primary);
-  }
-
-  .switch {
-    margin-bottom: 0.6rem;
   }
 
   .track {
@@ -588,7 +557,7 @@ button.track__time {
 
 /* Short screens, such as a phone on its side: don't pin the player. */
 @media (max-height: 520px) {
-  .page .show__player {
+  .page .show__player:has(.show__embed--video) {
     position: static;
   }
 }

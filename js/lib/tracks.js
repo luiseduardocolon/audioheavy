@@ -193,11 +193,6 @@ export function trackAt(starts, position) {
   return on;
 }
 
-/** Is this track's name on show yet? */
-export function isRevealed(mode, index, reached) {
-  return mode === "full" || index <= reached;
-}
-
 /** Tempos on one scale: 62 BPM in a 124 BPM set is the same beat counted by halves. */
 export function setTempos(tracks) {
   const known = tracks.map((t) => t.bpm).filter(Boolean).sort((a, b) => a - b);

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  artistIndex, artistsOf, clock, inKey, isRevealed, knownArtists, listed, remixersOf, sameLength, setTempos,
+  artistIndex, artistsOf, clock, inKey, knownArtists, listed, remixersOf, sameLength, setTempos,
   slugify, splitName, startsFor, trackAt, wheelCut,
 } from "../js/lib/tracks.js";
 
@@ -78,12 +78,6 @@ test("trackAt finds the track on air", () => {
   assert.equal(trackAt([0, 100, 200], 999), 2);
 });
 
-test("as-played names wait for the player", () => {
-  assert.equal(isRevealed("full", 5, -1), true);
-  assert.equal(isRevealed("as-played", 1, 0), false);
-  assert.equal(isRevealed("as-played", 1, 1), true);
-});
-
 test("tempos counted by halves land on the set's scale", () => {
   assert.deepEqual(setTempos([{ bpm: 124 }, { bpm: 62 }, { bpm: 126 }, { bpm: null }]), [124, 124, 126, null]);
 });
@@ -116,12 +110,16 @@ test("the data files line up", () => {
   assert.ok(Object.keys(listed(catalog, shows)).length > 0);
 });
 
-test("every Mixcloud frame may use DRM and start on a click", () => {
+test("the home page's Mixcloud frame may use DRM and start on a click", () => {
   const text = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
   const home = /<iframe[^>]*player-widget\.mixcloud\.com[^>]*>/.exec(text("index.html"))[0];
-  const show = /class: "show__mixcloud"[\s\S]*?allow: "([^"]*)"/.exec(text("js/player.js"))[1];
-  for (const allow of [/allow="([^"]*)"/.exec(home)[1], show]) {
-    assert.match(allow, /\bencrypted-media\b/);
-    assert.match(allow, /\bautoplay\b/);
-  }
+  const allow = /allow="([^"]*)"/.exec(home)[1];
+  assert.match(allow, /\bencrypted-media\b/);
+  assert.match(allow, /\bautoplay\b/);
+});
+
+test("the show page has the full list, so it never embeds Mixcloud's player", () => {
+  const files = ["../show/index.html", "../js/show.js", "../js/youtube.js"];
+  const code = files.map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
+  assert.doesNotMatch(code, /widget\.mixcloud|widgetUrl|PlayerWidget/);
 });

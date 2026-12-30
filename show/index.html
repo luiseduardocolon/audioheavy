@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Show | AudioHeavy</title>
-  <meta name="description" content="Track list, set map and player for an AudioHeavy tropical house mix by Luis Eduardo Colon.">
+  <meta name="description" content="Track list and set map of an AudioHeavy tropical house mix by Luis Eduardo Colon.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0a0908">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AudioHeavy">
   <meta property="og:title" content="Show | AudioHeavy">
-  <meta property="og:description" content="Track list, set map and player for an AudioHeavy tropical house mix by Luis Eduardo Colon.">
+  <meta property="og:description" content="Track list and set map of an AudioHeavy tropical house mix by Luis Eduardo Colon.">
   <meta property="og:image" content="https://audioheavy.com/audioheavy_logo.png">
   <meta property="og:image:alt" content="AudioHeavy logo">
   <meta name="twitter:card" content="summary">
@@ -41,18 +41,17 @@
     <p class="page__lead" id="lead"></p>
     <dl class="facts" id="facts"></dl>
     <p class="show__links" id="links" hidden>
-      <a id="mixcloud-link" href="https://www.mixcloud.com/audioheavymusic/" target="_blank" rel="noopener noreferrer">Open on Mixcloud</a>
       <a id="youtube-link" href="https://www.youtube.com/@audioheavy" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
     </p>
 
     <div class="show" id="show" hidden>
       <div class="show__side">
         <div class="show__cover" id="cover" hidden></div>
-        <section class="show__player" aria-label="Player">
-          <div class="switch" id="switch" role="group" aria-label="Play from" hidden>
-            <button class="switch__option" type="button" data-source="mixcloud" aria-pressed="true">Mixcloud</button>
-            <button class="switch__option" type="button" data-source="youtube" aria-pressed="false">YouTube</button>
-          </div>
+        <section class="show__player" aria-label="Listen">
+          <p class="show__listen">
+            <a class="button button--play" id="mixcloud-link" href="https://www.mixcloud.com/audioheavymusic/" target="_blank" rel="noopener noreferrer">Listen on Mixcloud</a>
+            <button class="button button--ghost" id="play" type="button" hidden>Play YouTube copy</button>
+          </p>
           <div class="show__embed" id="embed"></div>
           <p class="show__message" id="message" role="status"></p>
         </section>

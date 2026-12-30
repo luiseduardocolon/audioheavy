@@ -10,7 +10,6 @@ on:
   pull_request:
     paths:
       - api/app/sync.py
-      - api/app/tracklists.py
       - tools/covers.py
       - .github/workflows/mixcloud-sync.yml
 
@@ -85,7 +84,7 @@ jobs:
 
       - name: Open or update the pull request
         run: |
-          git add data/mixes.json data/tracklists.json data/metrics.csv data/covers.json assets/covers
+          git add data/mixes.json data/metrics.csv data/covers.json assets/covers
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "data: weekly Mixcloud sync, $(date -u +%F)"
           git push --force-with-lease origin "$BRANCH"
