@@ -2,29 +2,14 @@
 import { TRACK_NAMES } from "./config.js";
 import { Player } from "./player.js";
 import { drawMap } from "./setmap.js";
-import { formatDuration } from "./lib/matcher.js";
 import { coverImage } from "./lib/covers.js";
 import { $, el, load } from "./lib/dom.js";
+import { MAP_NOTE, facts, keySummary, numbers, trackName } from "./lib/show.js";
 import {
-  artistIndex, artistsOf, clock, inKey, isRevealed, listed, sameLength, setTempos, splitName, startsFor, trackAt,
+  artistIndex, clock, isRevealed, listed, sameLength, setTempos, splitName, startsFor, trackAt,
 } from "./lib/tracks.js";
 
 const query = new URLSearchParams(location.search);
-
-function facts(mix, tempos) {
-  const known = tempos.filter(Boolean).map(Math.round);
-  const range = known.length
-    ? [...new Set([Math.min(...known), Math.max(...known)])].join(" to ")
-    : null;
-  const rows = [
-    ["Published", mix.published && new Date(`${mix.published}T12:00`).toLocaleDateString("en-US", { dateStyle: "long" })],
-    ["Length", formatDuration(mix.duration_seconds)],
-    ["Tempo", range && `${range} BPM`],
-    ["Energy", mix.energy && `${mix.energy} of 10`],
-    ["Style", mix.genres?.filter((g) => g !== "untagged").join(", ")],
-  ];
-  return rows.filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)));
-}
 
 /** The cover drifts while the show plays and holds still when it pauses. */
 function moveCover() {
@@ -104,20 +89,12 @@ function render(mix, show, playback, known, covers) {
 
   function nameCells(track, i) {
     if (!isRevealed(TRACK_NAMES, i, state.reached)) {
-      return [el("span", { class: "track__title track__title--hidden" }, starts ? "Shown when it plays" : `Track ${i + 1}`)];
+      return [el("span", { class: "track__title track__title--hidden" }, "Shown when it plays")];
     }
-    const { title, credit } = splitName(track.name);
-    const artists = artistsOf(credit, known).flatMap((a) => [
-      a.before, el("a", { href: `../artists/?a=${encodeURIComponent(a.slug)}` }, a.name),
-    ]);
-    return [
-      el("span", { class: "track__title" }, title ?? "Unnamed track"),
-      artists.length ? el("span", { class: "track__artist" }, ...artists) : null,
-    ];
+    return trackName(track, known);
   }
 
   const rows = tracks.map((track, i) => {
-    const fits = i ? inKey(tracks[i - 1].key, track.key) : null;
     const name = el("span", { class: "track__name" }, ...nameCells(track, i));
     const row = el(
       "li",
@@ -131,8 +108,7 @@ function render(mix, show, playback, known, covers) {
         ? el("button", { class: "track__time", type: "button", "aria-label": `Play track ${i + 1} from ${clock(starts[i])}`, onclick: () => pick(i) }, clock(starts[i]))
         : el("span", { class: "track__time" }, String(i + 1)),
       name,
-      el("span", { class: "track__bpm" }, tempos[i] ? `${Math.round(tempos[i])}` : ""),
-      el("span", { class: fits ? "track__key track__key--in" : "track__key", title: fits ? "In key with the track before" : null }, track.key ?? ""),
+      ...numbers(track, tracks[i - 1], tempos[i]),
     );
     return { row, name };
   });
@@ -147,8 +123,7 @@ function render(mix, show, playback, known, covers) {
     return `${[starts && clock(starts[i]), ...data].filter(Boolean).join(", ")}: ${what}`;
   }
 
-  const changes = tracks.slice(1).map((t, i) => inKey(tracks[i].key, t.key)).filter((v) => v != null);
-  const summary = `${changes.filter(Boolean).length} of ${changes.length} changes are in key.`;
+  const summary = keySummary(tracks);
 
   function point(i) {
     map?.point(i);
@@ -186,17 +161,14 @@ function render(mix, show, playback, known, covers) {
     $("cover").append(cover);
     $("cover").hidden = false;
   }
-  $("tracks").replaceChildren(...rows.map((r) => r.row));
-  const hidden = TRACK_NAMES !== "full";
-  const full = el("a", { href: mix.mixcloud_url, target: "_blank", rel: "noopener noreferrer" }, "Mixcloud");
+  // Without start times no name could ever appear, so the list stays on its own page.
+  $("tracks").replaceChildren(...(starts ? rows.map((r) => r.row) : []));
+  const full = el("a", { href: `../tracks/?s=${mix.slug}` }, "See the full track list");
   $("tracks-note").replaceChildren(...(!tracks.length
     ? ["This show doesn't have a track list yet."]
-    : [
-      starts
-        ? `Pick a track to play the show from there.${hidden ? " Names appear as the show plays." : ""}`
-        : "In the order played. This show has no start times, so the list can't follow the player.",
-      ...(hidden ? [" ", full, " shows subscribers the full list, where one is added."] : []),
-    ]));
+    : starts
+      ? ["Pick a track to play the show from there. Names appear as the show plays. ", full, "."]
+      : [full, ". This show has no start times, so names can't follow the player."]));
 
   if (playback?.youtube) {
     $("switch").hidden = false;
@@ -209,8 +181,7 @@ function render(mix, show, playback, known, covers) {
 
   if (tracks.filter((t) => t.key).length >= 3) {
     $("map-section").hidden = false;
-    $("map-note").textContent =
-      `Each bar is a track. Its row is its key on the Camelot wheel, and orange joins are changes that stay in key. The line on top is tempo, in BPM.`;
+    $("map-note").textContent = MAP_NOTE;
     const draw = () => {
       map = drawMap($("map"), {
         show, starts, duration: mix.duration_seconds, onPick: pick, onPoint: point,

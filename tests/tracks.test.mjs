@@ -125,3 +125,9 @@ test("every Mixcloud frame may use DRM and start on a click", () => {
     assert.match(allow, /\bautoplay\b/);
   }
 });
+
+test("the full track list page never embeds a player", () => {
+  const page = readFileSync(new URL("../tracks/index.html", import.meta.url), "utf8");
+  const code = readFileSync(new URL("../js/tracks.js", import.meta.url), "utf8");
+  assert.doesNotMatch(page + code, /<iframe|player\.js|widgetUrl|id="embed"/);
+});

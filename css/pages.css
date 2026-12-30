@@ -119,6 +119,12 @@
   grid-template-areas: "side tracks";
 }
 
+.show.show--list {
+  grid-template-areas:
+    "side tracks"
+    "side map";
+}
+
 .show[hidden] {
   display: none;
 }
@@ -402,7 +408,8 @@
   color: var(--text-secondary);
 }
 
-button.track__time {
+button.track__time,
+a.track__time {
   color: var(--accent);
   cursor: pointer;
 }

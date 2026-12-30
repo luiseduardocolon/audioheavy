@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 
-for (const page of ['index.html', 'show/index.html', 'artists/index.html']) {
+for (const page of ['index.html', 'show/index.html', 'tracks/index.html', 'artists/index.html']) {
   test(`${page} links the tab and home screen icons, and the files exist`, () => {
     const url = new URL(page, root);
     const html = readFileSync(url, 'utf8');
