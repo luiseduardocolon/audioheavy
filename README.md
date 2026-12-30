@@ -9,7 +9,7 @@ Live site: [audioheavy.com](https://audioheavy.com)
 | Part | Status |
 |------|--------|
 | Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages |
-| Show pages (`show/`), track list pages (`tracks/`), artist pages (`artists/`): set map, YouTube option | ✅ Live on GitHub Pages |
+| Show pages (`show/`), artist pages (`artists/`): full track lists, set map, YouTube option | ✅ Live on GitHub Pages |
 | Mix catalog `data/mixes.json` + JSON Schema | ✅ 133 shows, 115 with BPM and keys from Rekordbox |
 | Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | ✅ Runs on Mondays |
 | Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 120 of 133 shows; every track named |
@@ -41,11 +41,11 @@ The matcher never invents data: a mix without BPM or key never matches a BPM or 
 
 ## Show and artist pages
 
-`show/?s=<slug>`, `tracks/?s=<slug>` and `artists/?a=<name>` are single pages that read the data files in the browser, so a new show needs no build step.
+`show/?s=<slug>` and `artists/?a=<name>` are single pages that read the data files in the browser, so a new show needs no build step.
 
 - `data/tracklists.json` has the tracks in the order played: name, key, tempo, energy.
 - `data/playback.json` has the second each track starts and the id of the show's YouTube copy. Rebuild it with `tools/build_playback.py` whenever the track lists are rebuilt from the recordings. If the two stop lining up, a test fails, and the page falls back to a list that can't be clicked.
-- `js/config.js` has one switch, `TRACK_NAMES`. `"as-played"` reveals each name when the player reaches it. `"full"` shows the whole list, which Mixcloud doesn't allow next to its player. `tracks/` has the full list and must never embed a player; artist pages have none either, so they name the tracks too.
+- A show page has the full track list, and Mixcloud doesn't approve one next to its embedded player. So the page links to Mixcloud and a test keeps its player out. The home page still has the player, with no list.
 - `BANNER` in `js/config.js` lists the shows whose covers take turns on the home page.
 - `assets/covers/` holds two sizes of every cover, copied from Mixcloud by `uv run tools/covers.py`. The weekly sync runs it, so a new show arrives with its cover. `data/covers.json` has the point each close-up moves toward. Points set by hand there stay.
 - YouTube loads only when a visitor picks it.

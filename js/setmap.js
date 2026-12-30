@@ -100,7 +100,7 @@ export function drawMap(node, { show, starts, duration, label, onPick, onPoint }
         class: "map__hit", x: a, y: 0, width: b - a, height: bottom,
         onpointerenter: () => onPoint(i),
         onpointerleave: () => onPoint(null),
-        onclick: () => onPick(i),
+        onclick: () => onPick?.(i),
       }),
     );
     chart.append(group);
@@ -116,7 +116,7 @@ export function drawMap(node, { show, starts, duration, label, onPick, onPoint }
   const head = svg("line", { class: "map__head", y1: 0, y2: bottom, x1: -10, x2: -10 });
   chart.append(head);
 
-  node.classList.toggle("map--clickable", Boolean(starts));
+  node.classList.toggle("map--clickable", Boolean(onPick));
   node.setAttribute("role", "img");
   node.setAttribute("aria-label", label);
   node.replaceChildren(chart);
