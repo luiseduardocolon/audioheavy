@@ -126,6 +126,14 @@ def test_short_or_patchy_shows_are_left_out(tmp_path):
     assert list(load_sets(path)) == ["good"]
 
 
+def test_brief_songs_are_not_scored(tmp_path):
+    path = write(tmp_path, show=9)
+    data = json.loads(path.read_text())
+    data["shows"]["show"]["tracks"][3]["brief"] = True
+    path.write_text(json.dumps(data))
+    assert len(load_sets(path)["show"]) == 8
+
+
 def test_prompt_shows_energy_and_no_names(tmp_path):
     text = prompt(hand_out(load_sets(write(tmp_path, show=8))["show"]))
     assert (

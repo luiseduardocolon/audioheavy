@@ -28,6 +28,8 @@ def load_sets(path: Path) -> dict[str, list[Track]]:
     an id never gives a position away. Names are left out: they would test what
     a model has read, not how it orders a set.
 
+    Songs marked brief were on for under 45 seconds, and are left out.
+
     Only recorded shows count. An order typed on Mixcloud is for the site: its
     terms may not allow using text from its pages to test AI.
     """
@@ -35,7 +37,7 @@ def load_sets(path: Path) -> dict[str, list[Track]]:
     for slug, show in sorted(json.loads(path.read_text(encoding="utf-8"))["shows"].items()):
         if show["order_from"] != "recording":
             continue
-        rows = show["tracks"]
+        rows = [row for row in show["tracks"] if not row.get("brief")]
         known = sum(bool(row["key"] and row["bpm"]) for row in rows)
         if len(rows) < MIN_TRACKS or known / len(rows) < MIN_KNOWN:
             continue
