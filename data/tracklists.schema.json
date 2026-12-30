@@ -29,7 +29,8 @@
                 "key": { "type": ["string", "null"], "pattern": "^(1[0-2]|[1-9])[AB]$" },
                 "bpm": { "type": ["number", "null"], "minimum": 50, "maximum": 220 },
                 "seconds": { "type": ["integer", "null"], "minimum": 1 },
-                "energy": { "type": ["integer", "null"], "minimum": 1, "maximum": 10 }
+                "energy": { "type": ["integer", "null"], "minimum": 1, "maximum": 10 },
+                "brief": { "const": true }
               }
             }
           }

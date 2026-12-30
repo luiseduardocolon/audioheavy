@@ -98,4 +98,5 @@ uv run djbench prepare --cues FOLDER --library rekordbox.xml --names names.json 
 - Keys and tempos are Rekordbox's analysis, which is sometimes wrong. Mixed In
   Key disagrees on the key of about 3 tracks in 10.
 - The order comes from the recording log, where a track counts when it first
-  comes in.
+  comes in. Songs on for under 45 seconds are in the file, marked `brief`, and
+  the benchmark leaves them out.

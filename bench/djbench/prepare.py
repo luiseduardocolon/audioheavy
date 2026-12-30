@@ -28,6 +28,7 @@ class CueTrack:
     artist: str = ""
     file: str = ""
     start: str = ""
+    brief: bool = False
 
 
 @dataclass
@@ -172,7 +173,8 @@ def track_data(item: ET.Element | None) -> dict:
     }
 
 
-MIN_ON_AIR = 45  # seconds; anything shorter was loaded, not played
+MIN_SHOWN = 20  # seconds; anything shorter was loaded, not played
+MIN_ON_AIR = 45  # seconds; a shorter song is listed, marked brief, and not scored
 MIN_TRACKS = 5
 
 
@@ -192,7 +194,9 @@ def played(cue: Cue) -> list[CueTrack]:
         first.setdefault(name, track)
         last = i + 1 == len(starts)
         on_air[name] += MIN_ON_AIR if last else starts[i + 1] - starts[i]
-    return [track for name, track in first.items() if on_air[name] >= MIN_ON_AIR]
+    for name, track in first.items():
+        track.brief = on_air[name] < MIN_ON_AIR
+    return [track for name, track in first.items() if on_air[name] >= MIN_SHOWN]
 
 
 LINK = re.compile(r"^REM SHARED_URL\d* https://www\.mixcloud\.com/[^/\s]+/([^/\s]+)", re.MULTILINE)
@@ -228,6 +232,7 @@ def recorded(
                 or names.clean(t.title, t.artist)
                 or None,
                 **track_data(item),
+                **({"brief": True} if t.brief else {}),
             }
             for t, (item, _) in zip(tracks, found, strict=True)
         ]

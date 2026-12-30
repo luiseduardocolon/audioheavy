@@ -75,9 +75,11 @@ def test_library_match(library):
 
 def test_blends_count_once_and_skips_drop_out():
     log = [("A", "00:00:00"), ("B", "00:04:00"), ("A", "00:04:30"), ("B", "00:05:00")]
-    log += [("Oops", "00:09:00"), ("C", "00:09:20")]
+    log += [("Oops", "00:09:00"), ("C", "00:09:10"), ("Tease", "00:12:00"), ("D", "00:12:30")]
     cue = Cue("x", tracks=[CueTrack(title=t, start=s) for t, s in log])
-    assert [t.title for t in played(cue)] == ["A", "B", "C"]
+    tracks = played(cue)
+    assert [t.title for t in tracks] == ["A", "B", "C", "Tease", "D"]
+    assert [t.title for t in tracks if t.brief] == ["Tease"]
 
 
 def test_mixcloud_slug_matches_the_catalog():

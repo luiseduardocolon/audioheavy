@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-30",
  "source_note": "Tracks in the order played. Keys (Camelot) and tempos are Rekordbox's analysis, energy (1 to 10) is Mixed In Key's. Names are the DJ's own from Mixcloud, or the files' tags tidied to the same style.",
  "shows": {
   "01-float": {
@@ -39,6 +39,14 @@
      "bpm": 124.0,
      "seconds": 329,
      "energy": 7
+    },
+    {
+     "name": "Feel Good Inc (Powl Edit) - Gorillaz",
+     "key": "2A",
+     "bpm": 128.0,
+     "seconds": 307,
+     "energy": 6,
+     "brief": true
     },
     {
      "name": "So Good (Jax Jones Remix) - Halsey & Jax Jones",
@@ -210,6 +218,14 @@
      "bpm": 126.0,
      "seconds": 339,
      "energy": 6
+    },
+    {
+     "name": "California Love (Dunisco Remix) - 2Pac & Dr. Dre",
+     "key": "6A",
+     "bpm": 126.0,
+     "seconds": 205,
+     "energy": 6,
+     "brief": true
     },
     {
      "name": "Low Rider (Kyle Watson Extended Remix) - WAR",
@@ -395,6 +411,14 @@
      "bpm": 110.0,
      "seconds": 189,
      "energy": 7
+    },
+    {
+     "name": "Beso (Fruta Fresca) (Vultüre Extended Mix) - Wakyin ft Carlos Vives",
+     "key": "3A",
+     "bpm": 124.0,
+     "seconds": 259,
+     "energy": 6,
+     "brief": true
     },
     {
      "name": "Tranquilo Bobi (Original Mix) - Kofla",
@@ -659,7 +683,7 @@
      "energy": 6
     },
     {
-     "name": "California Love (YOUniverse & Twenty Six Edit) - 2Pac ft Dr.Dre",
+     "name": "California Love (YOUniverse & Twenty Six Edit) - 2Pac ft Dr. Dre",
      "key": "6A",
      "bpm": 127.0,
      "seconds": 302,
@@ -891,7 +915,7 @@
      "energy": 7
     },
     {
-     "name": "California Love (YOUniverse & Twenty Six Edit) - 2Pac ft Dr.Dre",
+     "name": "California Love (YOUniverse & Twenty Six Edit) - 2Pac ft Dr. Dre",
      "key": "6A",
      "bpm": 127.0,
      "seconds": 302,
@@ -1263,6 +1287,14 @@
      "bpm": 125.0,
      "seconds": 363,
      "energy": 6
+    },
+    {
+     "name": "El Apagón (Andruss Edit) - Bad Bunny",
+     "key": "8B",
+     "bpm": 130.0,
+     "seconds": 162,
+     "energy": 6,
+     "brief": true
     },
     {
      "name": "Real Love (Extended) - Clean Bandit & Jess Glynne",
@@ -2005,6 +2037,14 @@
      "energy": 7
     },
     {
+     "name": "Running Up The Hill (MBP & Luisdemark Edit) - Kate Bush",
+     "key": "6A",
+     "bpm": 124.0,
+     "seconds": 240,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "I Swear (Jason Ross Extended Mix) - Dirty South ft Anima!",
      "key": "6A",
      "bpm": 128.0,
@@ -2052,6 +2092,14 @@
      "bpm": null,
      "seconds": null,
      "energy": null
+    },
+    {
+     "name": "Moth To A Flame (Kaaze Extended Arena Mix) - Swedish House Mafia & The Weeknd",
+     "key": "5A",
+     "bpm": 125.0,
+     "seconds": 266,
+     "energy": 8,
+     "brief": true
     },
     {
      "name": "Rave (Adam Beyer & Layton Giordani Remix) - Sam Paganini",
@@ -3208,6 +3256,14 @@
      "energy": 7
     },
     {
+     "name": "Asylum (Extended Mix) - Super8 & Tab x ANG",
+     "key": "9A",
+     "bpm": 128.0,
+     "seconds": 295,
+     "energy": 7,
+     "brief": true
+    },
+    {
      "name": "Slow To Learn (Rodg Extended Mix) - Super8 & Tab & Jan Burton",
      "key": "9A",
      "bpm": 124.0,
@@ -4090,6 +4146,14 @@
      "energy": 6
     },
     {
+     "name": "Let Go (Eddie Remix) - deadmau5 & Grabbitz",
+     "key": "5A",
+     "bpm": 128.0,
+     "seconds": 346,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "Hold Up - Late Replies",
      "key": "11A",
      "bpm": 126.0,
@@ -4329,6 +4393,14 @@
      "bpm": 132.0,
      "seconds": 221,
      "energy": 7
+    },
+    {
+     "name": "You Can Call Me Al (DJ Nico Remix) - Paul Simon",
+     "key": "7B",
+     "bpm": 126.0,
+     "seconds": 185,
+     "energy": 7,
+     "brief": true
     },
     {
      "name": "El Tiburon (Merk & Kremont Remix) - Proyecto Uno & Twolate",
@@ -5382,6 +5454,14 @@
      "energy": 7
     },
     {
+     "name": "Shake - Malt",
+     "key": "5A",
+     "bpm": 128.0,
+     "seconds": 337,
+     "energy": 7,
+     "brief": true
+    },
+    {
      "name": "Acid Machine (Extended Mix) - Genix",
      "key": "4A",
      "bpm": 128.0,
@@ -5499,6 +5579,14 @@
      "energy": 6
     },
     {
+     "name": "Lifeforce (Extended Mix) - Shingo Nakamura",
+     "key": "4A",
+     "bpm": 123.0,
+     "seconds": 359,
+     "energy": 7,
+     "brief": true
+    },
+    {
      "name": "Ms. Jackson (instrumental) - Outkast",
      "key": "4A",
      "bpm": 129.0,
@@ -5574,6 +5662,14 @@
      "bpm": 127.0,
      "seconds": 182,
      "energy": 7
+    },
+    {
+     "name": "Crazy Crazy Nights (DJ Paul Harwood Remix) - Kiss",
+     "key": "8B",
+     "bpm": 128.0,
+     "seconds": 251,
+     "energy": 7,
+     "brief": true
     },
     {
      "name": "Sussudio (Iban Reus Bootleg 2012) - Phil Collins",
@@ -6243,6 +6339,14 @@
      "energy": 7
     },
     {
+     "name": "Losing It - Fisher",
+     "key": "6A",
+     "bpm": 125.0,
+     "seconds": 248,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "The Launch (Extended Mix) - DJ Jean & Yolanda Be Cool",
      "key": "6A",
      "bpm": 128.0,
@@ -6274,6 +6378,14 @@
      "bpm": 120.0,
      "seconds": 247,
      "energy": 7
+    },
+    {
+     "name": "La Isla Del Sol - CHAAP",
+     "key": "2A",
+     "bpm": 126.0,
+     "seconds": 201,
+     "energy": 7,
+     "brief": true
     },
     {
      "name": "Umbrella (Annse Remix) - Rihanna",
@@ -7516,6 +7628,14 @@
      "energy": 5
     },
     {
+     "name": "Come Together (Dosem & James Grant Edit) - Nox Vahn & Marsh",
+     "key": "7A",
+     "bpm": 124.0,
+     "seconds": 442,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "La Musica (Extended Mix) - Benny Benassi, Dubdogz & Mairee",
      "key": "6A",
      "bpm": 126.0,
@@ -7549,6 +7669,14 @@
      "bpm": 124.0,
      "seconds": 178,
      "energy": 6
+    },
+    {
+     "name": "Get Ur Freak On - Wahlstedt",
+     "key": "4A",
+     "bpm": 126.0,
+     "seconds": 224,
+     "energy": 6,
+     "brief": true
     },
     {
      "name": "You're The Voice (Chris Thor Bootleg) - John Farnham",
@@ -7839,6 +7967,14 @@
      "bpm": 124.0,
      "seconds": 298,
      "energy": 6
+    },
+    {
+     "name": "Uninvited 2014 (Extended) - Freemasons ft Bailey Tzuke",
+     "key": "7A",
+     "bpm": 125.0,
+     "seconds": 490,
+     "energy": 7,
+     "brief": true
     },
     {
      "name": "What It Feels Like (Extended Mix) - Navos & Galantis ft YOU",
@@ -9496,6 +9632,14 @@
    "order_from": "recording",
    "tracks": [
     {
+     "name": "Dance MF (Original Mix) - Seeing Double",
+     "key": "9B",
+     "bpm": 128.0,
+     "seconds": 301,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "Sigue Tu Camino (Tech House Remix) - Oscar D'León",
      "key": "9A",
      "bpm": 125.0,
@@ -10568,7 +10712,7 @@
      "energy": 6
     },
     {
-     "name": "California Love (YOUniverse & Twenty Six Edit) - 2Pac ft Dr.Dre",
+     "name": "California Love (YOUniverse & Twenty Six Edit) - 2Pac ft Dr. Dre",
      "key": "6A",
      "bpm": 127.0,
      "seconds": 302,
@@ -10685,6 +10829,14 @@
      "energy": 7
     },
     {
+     "name": "Tusa (Tom Gasco & Mario Andretti Tech Groove) - Karol G & Nicki Minaj",
+     "key": "10A",
+     "bpm": 126.0,
+     "seconds": 210,
+     "energy": 7,
+     "brief": true
+    },
+    {
      "name": "Sombrerito (Extended Mix) - Tom & Collins ft Cumbiafrica",
      "key": "11A",
      "bpm": 124.0,
@@ -10772,6 +10924,14 @@
      "bpm": 126.0,
      "seconds": 377,
      "energy": 7
+    },
+    {
+     "name": "Driven (Armedio Extended Remix) - Keith Harris",
+     "key": "10B",
+     "bpm": 130.0,
+     "seconds": 259,
+     "energy": 7,
+     "brief": true
     }
    ]
   },
@@ -10903,6 +11063,14 @@
      "bpm": 124.0,
      "seconds": 356,
      "energy": 6
+    },
+    {
+     "name": "Always Do (Extended Mix) - Above & Beyond & Mat Zo",
+     "key": "9B",
+     "bpm": 128.0,
+     "seconds": 390,
+     "energy": 7,
+     "brief": true
     },
     {
      "name": "Hallucinate (Paul Woolford Extended Remix) - Dua Lipa",
@@ -11593,6 +11761,14 @@
      "energy": 7
     },
     {
+     "name": "Around the Garden (Original Mix) - Mino Safy",
+     "key": "9B",
+     "bpm": 132.0,
+     "seconds": 418,
+     "energy": 8,
+     "brief": true
+    },
+    {
      "name": "Without You (Rafaël Frost Extended Dub Mix) - Dogzilla",
      "key": "9A",
      "bpm": 136.0,
@@ -11759,6 +11935,14 @@
      "energy": 6
     },
     {
+     "name": "Strangers (Live At The Roundhouse, London) - Ben Böhmer",
+     "key": "4B",
+     "bpm": 124.0,
+     "seconds": 294,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "Wildest Dreams x Walls - Taylor Swift x Yotto & Joris Voorn",
      "key": "5B",
      "bpm": 123.0,
@@ -11815,11 +11999,27 @@
      "energy": 7
     },
     {
+     "name": "No One Walks Away (Proff Extended Mix) - Joda",
+     "key": "7A",
+     "bpm": 126.0,
+     "seconds": 497,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "I'll Wait (Le Youth Extended Mix) - Lane 8 & Channy Leaneagh",
      "key": "8B",
      "bpm": 123.0,
      "seconds": 389,
      "energy": 6
+    },
+    {
+     "name": "Miss You (Seven Lions and Gem & Tauri Remix) - Seven Lions",
+     "key": "8A",
+     "bpm": 122.0,
+     "seconds": 292,
+     "energy": 6,
+     "brief": true
     },
     {
      "name": "Separate Ways (Kore-G Remix) - Journey",
@@ -11834,6 +12034,14 @@
      "bpm": 132.0,
      "seconds": 311,
      "energy": 8
+    },
+    {
+     "name": "Seek Zara (SHato & Paul Rockseek Mashup) - Arty vs Imogen Heap",
+     "key": "10A",
+     "bpm": 132.0,
+     "seconds": 293,
+     "energy": 6,
+     "brief": true
     }
    ]
   },
@@ -12005,6 +12213,14 @@
      "energy": 6
     },
     {
+     "name": "Stupidisco (David Penn Extended Remix) - Junior Jack",
+     "key": "4A",
+     "bpm": 123.0,
+     "seconds": 408,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "Ba55 I5land (Extended Mix) - Genix",
      "key": "4A",
      "bpm": 128.0,
@@ -12054,11 +12270,27 @@
      "energy": 5
     },
     {
+     "name": "Integration (Amy Wiles Extended Remix) - Bryn Liedl",
+     "key": "6B",
+     "bpm": 129.0,
+     "seconds": 421,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "My Purple iPod Nano - jamesjamesjames",
      "key": "6B",
      "bpm": 133.0,
      "seconds": 412,
      "energy": 6
+    },
+    {
+     "name": "Purple Zone (Manhattan Clique Remix) - Soft Cell & Pet Shop Boys",
+     "key": "7B",
+     "bpm": 127.0,
+     "seconds": 355,
+     "energy": 6,
+     "brief": true
     }
    ]
   },
@@ -12459,6 +12691,14 @@
      "energy": 6
     },
     {
+     "name": "Love You (One More Chance) (Extended Mix) - ManyFew",
+     "key": "4A",
+     "bpm": 124.0,
+     "seconds": 209,
+     "energy": 6,
+     "brief": true
+    },
+    {
      "name": "Agua Pa Beber (David Tort Extended Remix) - Robbie Rivera, Pauza & David Tort",
      "key": "5A",
      "bpm": 125.0,
@@ -12571,11 +12811,27 @@
      "energy": 7
     },
     {
+     "name": "Sun is Shining - James Hurr ft Ika Crossfield",
+     "key": "9A",
+     "bpm": 125.0,
+     "seconds": 209,
+     "energy": 7,
+     "brief": true
+    },
+    {
      "name": "La Rubia (Remix Latin House) - La Nueva Escuela, Omar Montes & Alvaro Varen",
      "key": "10B",
      "bpm": 129.0,
      "seconds": 186,
      "energy": 6
+    },
+    {
+     "name": "La Fiesta - Wahlstedt & Voltech",
+     "key": "10A",
+     "bpm": 128.0,
+     "seconds": 167,
+     "energy": 6,
+     "brief": true
     },
     {
      "name": "Down Under (Majestic Extended Remix) - Luude ft Colin Hay",
@@ -13191,6 +13447,14 @@
      "energy": 6
     },
     {
+     "name": "Contigo (Delirious Japan Extended) - Karol G & Tiesto",
+     "key": "7A",
+     "bpm": 122.0,
+     "seconds": 287,
+     "energy": 5,
+     "brief": true
+    },
+    {
      "name": "Go Your Own Way (Yojimbros Remix) - Fleetwood Mac",
      "key": "7A",
      "bpm": 125.0,
@@ -13306,7 +13570,7 @@
    "order_from": "recording",
    "tracks": [
     {
-     "name": "Always Do (Extended Mix) - Above & Beyond and Mat Zo",
+     "name": "Always Do (Extended Mix) - Above & Beyond & Mat Zo",
      "key": "9B",
      "bpm": 128.0,
      "seconds": 390,
@@ -13353,6 +13617,14 @@
      "bpm": 126.6,
      "seconds": 257,
      "energy": 7
+    },
+    {
+     "name": "A Little Respect (MacDoctor 2017 MV Remix) - Erasure",
+     "key": "8B",
+     "bpm": 128.0,
+     "seconds": 221,
+     "energy": 7,
+     "brief": true
     },
     {
      "name": "Intergalactic (Biscits Bootleg) - Beastie Boys",
