@@ -6,8 +6,8 @@
     {
       "slug": "houseguerra",
       "title": "Houseguerra - the juan luis guerra tribute tropical house mix - ep 133 by audioheavy",
-      "episode": null,
-      "published": "2027-01-01",
+      "episode": 133,
+      "published": "2026-12-31",
       "duration_seconds": 2443,
       "mixcloud_url": "https://www.mixcloud.com/audioheavymusic/houseguerra/",
       "youtube_url": null,
@@ -18,11 +18,22 @@
         "spanish house",
         "deep tech / deep tech house"
       ],
-      "bpm_min": null,
-      "bpm_max": null,
-      "camelot_keys": [],
-      "energy": null,
-      "featured": false
+      "bpm_min": 124,
+      "bpm_max": 132,
+      "camelot_keys": [
+        "1B",
+        "3A",
+        "3B",
+        "4A",
+        "6A",
+        "7A",
+        "9A",
+        "10A",
+        "11A",
+        "11B"
+      ],
+      "energy": 6,
+      "featured": true
     },
     {
       "slug": "ventana",
@@ -50,7 +61,7 @@
         "12B"
       ],
       "energy": 6,
-      "featured": true
+      "featured": false
     },
     {
       "slug": "tropicali",

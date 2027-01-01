@@ -138,3 +138,12 @@ def test_public_file_has_no_private_names_and_no_unpublished_sets(tmp_path):
     assert shows["typed"]["tracks"][0]["name"] == "Secret 3 - X"
     assert shows["typed"]["tracks"][0]["key"] == "3A"
     assert "Secret 1" in (tmp_path / "private" / "report.json").read_text()
+
+    # A list taken from Rekordbox's history survives a rebuild, unless a recording replaces it.
+    shows["typed"]["order_from"] = shows["live"]["order_from"] = "history"
+    shows["gone"] = shows["typed"]
+    out.write_text(json.dumps({"shows": shows}))
+    argv = [a for a in argv if a not in ("--names", names)]
+    assert cli.main([str(a) for a in argv]) == 0
+    origins = {s: v["order_from"] for s, v in json.loads(out.read_text())["shows"].items()}
+    assert origins == {"live": "recording", "typed": "history"}

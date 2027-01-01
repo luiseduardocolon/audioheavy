@@ -132,6 +132,10 @@ def build(args: argparse.Namespace) -> int:
         lists = json.loads(args.names.read_text(encoding="utf-8"))
         # A recording is a log of what was played, so it wins over a typed list.
         shows = described({s: n for s, n in lists.items() if s in published}, library) | shows
+    if args.sets.exists():  # lists taken from Rekordbox's history have no source file here
+        now = json.loads(args.sets.read_text(encoding="utf-8"))["shows"]
+        kept = {s: v for s, v in now.items() if v["order_from"] == "history" and s in published}
+        shows = kept | shows
     args.private.mkdir(parents=True, exist_ok=True)
     (args.private / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     data = {

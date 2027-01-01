@@ -16,7 +16,7 @@
         "required": ["order_from", "tracks"],
         "additionalProperties": false,
         "properties": {
-          "order_from": { "enum": ["recording", "mixcloud"] },
+          "order_from": { "enum": ["recording", "history", "mixcloud"] },
           "tracks": {
             "type": "array",
             "minItems": 5,
