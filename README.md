@@ -10,9 +10,9 @@ Live site: [audioheavy.com](https://audioheavy.com)
 |------|--------|
 | Static set hub (featured player, archive, matcher, JSON-LD, Open Graph) | ✅ Live on GitHub Pages |
 | Show pages (`show/`), artist pages (`artists/`): full track lists, set map, YouTube option | ✅ Live on GitHub Pages |
-| Mix catalog `data/mixes.json` + JSON Schema | ✅ 133 shows, 115 with BPM and keys from Rekordbox |
+| Mix catalog `data/mixes.json` + JSON Schema | ✅ 134 shows, 116 with BPM and keys from Rekordbox |
 | Weekly Mixcloud sync (`api/app/sync.py`): opens a PR with new mixes and `data/metrics.csv` | ✅ Runs on Mondays |
-| Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 120 of 133 shows; every track named |
+| Track lists `data/tracklists.json`: key, tempo, length and energy of every track, in played order | ✅ 121 of 134 shows; every track named |
 | [DJ benchmark](bench/README.md): can a model on a laptop rebuild a set? | ✅ Five contestants from four makers scored; results on `benchmark/` |
 | CI: HTML validation, matcher tests, API tests, secret scan | ✅ Runs on every push and PR |
 | FastAPI + uv API (`api/`) | ✅ Live on Railway |
@@ -78,7 +78,7 @@ One setting has to be on for it to open pull requests: *Settings → Actions →
 
 ### Track lists
 
-`data/tracklists.json` is built by `bench/` from Rekordbox recordings, and from the lists written in Mixcloud descriptions for shows whose recording has none. The weekly sync no longer copies lists from Mixcloud: a new show gets its list from its own recording. Published shows only; names are the ones typed on Mixcloud, or the files' tags tidied to the same style.
+`data/tracklists.json` is built by `bench/` from Rekordbox recordings, and from the lists written in Mixcloud descriptions for shows whose recording has none. The weekly sync no longer copies lists from Mixcloud: a new show gets its list from its own recording. When Rekordbox saves a recording without its tracks, the list comes from Rekordbox's history instead, marked `"order_from": "history"`. It has the order and no start times. Published shows only; names are the ones typed on Mixcloud, or the files' tags tidied to the same style.
 
 ## Brand
 

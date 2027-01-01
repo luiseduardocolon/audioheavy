@@ -75,7 +75,8 @@ the `DJBENCH_API_KEY` environment variable. Hosted models can cost money.
 [`data/tracklists.json`](../data/tracklists.json) holds published shows in the
 order they were played. The benchmark uses the shows whose order comes from the
 DJ's own recording, with at least 8 tracks and a key and tempo for at least 90%
-of them. Orders typed on Mixcloud are for the site only.
+of them. Orders typed on Mixcloud, or read from Rekordbox's history, are for the
+site only.
 
 To rebuild it from the source files, which stay private:
 

@@ -31,7 +31,8 @@ def load_sets(path: Path) -> dict[str, list[Track]]:
     Songs marked brief were on for under 45 seconds, and are left out.
 
     Only recorded shows count. An order typed on Mixcloud is for the site: its
-    terms may not allow using text from its pages to test AI.
+    terms may not allow using text from its pages to test AI. An order from
+    Rekordbox's history is for the site too: it isn't a log of the recording.
     """
     result = {}
     for slug, show in sorted(json.loads(path.read_text(encoding="utf-8"))["shows"].items()):

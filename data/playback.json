@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "source_note": "Seconds into the show where each track in tracklists.json first comes in, from Rekordbox's recording log, and the id and length of the show's copy on YouTube.",
  "shows": {
   "01-float": {
@@ -231,6 +231,11 @@
    "starts": null,
    "youtube": "JpYcQmof760",
    "youtube_seconds": 4404
+  },
+  "houseguerra": {
+   "starts": null,
+   "youtube": "L1hoEJMrwQw",
+   "youtube_seconds": 2444
   },
   "housetherapurr": {
    "starts": [0, 214, 392, 799, 1026, 1137, 1517, 2085, 2649, 3024, 3291],

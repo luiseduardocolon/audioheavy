@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "source_note": "Tracks in the order played. Keys (Camelot) and tempos are Rekordbox's analysis, energy (1 to 10) is Mixed In Key's. Names are the DJ's own from Mixcloud, or the files' tags tidied to the same style.",
  "shows": {
   "01-float": {
@@ -5351,6 +5351,81 @@
      "bpm": null,
      "seconds": null,
      "energy": null
+    }
+   ]
+  },
+  "houseguerra": {
+   "order_from": "history",
+   "tracks": [
+    {
+     "name": "El Costo De La Vida (Jarol & Rodox Remix Edit) - Juan Luis Guerra",
+     "key": "1B",
+     "bpm": 131.9,
+     "seconds": 189,
+     "energy": 7
+    },
+    {
+     "name": "Cuando Me Enamoro (Tom Gasco Remix) - Enrique Iglesias & Juan Luis Guerra",
+     "key": "3B",
+     "bpm": 128.0,
+     "seconds": 197,
+     "energy": 6
+    },
+    {
+     "name": "Tranquilo Bobi (Original Mix) - Kofla vs Juan Luis Guerra",
+     "key": "3A",
+     "bpm": 128.0,
+     "seconds": 216,
+     "energy": 6
+    },
+    {
+     "name": "La Bilirrubina (DalyDeejay Le Privée Remix) - Juan Luis Guerra",
+     "key": "4A",
+     "bpm": 128.3,
+     "seconds": 324,
+     "energy": 7
+    },
+    {
+     "name": "La Travesía (Afro House Extended) - Juan Luis Guerra",
+     "key": "6A",
+     "bpm": 124.0,
+     "seconds": 263,
+     "energy": 6
+    },
+    {
+     "name": "Como Yo (Abel Cooper Edit) - Juan Luis Guerra",
+     "key": "7A",
+     "bpm": 128.0,
+     "seconds": 264,
+     "energy": 7
+    },
+    {
+     "name": "Las Avispas (Orac Remix) - Juan Luis Guerra",
+     "key": "9A",
+     "bpm": 130.0,
+     "seconds": 236,
+     "energy": 7
+    },
+    {
+     "name": "Vale La Pena (Kofla Edit) - Juan Luis Guerra",
+     "key": "10A",
+     "bpm": 126.0,
+     "seconds": 280,
+     "energy": 6
+    },
+    {
+     "name": "A Pedir Su Mano (Marcel Serrano Remix) - Juan Luis Guerra",
+     "key": "11A",
+     "bpm": 128.0,
+     "seconds": 324,
+     "energy": 6
+    },
+    {
+     "name": "Antola (Rishi Bass Hard Remix) - Juan Luis Guerra",
+     "key": "11B",
+     "bpm": 130.0,
+     "seconds": 321,
+     "energy": 7
     }
    ]
   },
